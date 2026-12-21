@@ -11,6 +11,7 @@ data class BookOnLibraryScreenUiState(
     val sortOptions: List<BookOnFilterChipUiModel>,
     val books: List<BookOnBookCardUiModel>,
     val isInitialLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
     val isPagingLoading: Boolean = false,
     val errorMessage: BookOnUiMessage? = null,
     val hasNext: Boolean = false,

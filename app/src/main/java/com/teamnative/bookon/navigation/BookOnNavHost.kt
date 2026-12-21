@@ -38,6 +38,7 @@ import com.teamnative.bookon.feature.book.presentation.detail.view.BookOnBookDet
 import com.teamnative.bookon.feature.book.presentation.search.BookOnSearchRoute
 import com.teamnative.bookon.feature.home.presentation.home.BookOnHomeRoute
 import com.teamnative.bookon.feature.home.presentation.newbooks.BookOnNewBooksRoute
+import com.teamnative.bookon.feature.home.presentation.recommendations.BookOnRecommendationsRoute
 import com.teamnative.bookon.feature.library.presentation.library.BookOnLibraryRoute
 import com.teamnative.bookon.feature.my.presentation.favorites.BookOnFavoriteBooksRoute
 import com.teamnative.bookon.feature.my.presentation.loanhistory.BookOnLoanHistoryRoute
@@ -275,6 +276,8 @@ private fun BookOnMainNavDisplay(
                         BookOnHomeRoute(
                             bottomBar = bottomBar,
                             onSearchClick = { navigator.push(BookOnDestination.Search) },
+                            onRecommendationMoreClick = { navigator.push(BookOnDestination.TodayRecommendations) },
+                            onPopularMoreClick = { navigator.push(BookOnDestination.PopularBooks) },
                             onNewBooksClick = { navigator.push(BookOnDestination.NewBooks) },
                             onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
                             onNotificationClick = {
@@ -316,7 +319,23 @@ private fun BookOnMainNavDisplay(
                         )
                     }
                     entry<BookOnDestination.NewBooks> {
-                        BookOnNewBooksRoute(onBackClick = navigator::goBack)
+                        BookOnNewBooksRoute(
+                            onBackClick = navigator::goBack,
+                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                        )
+                    }
+                    entry<BookOnDestination.TodayRecommendations> {
+                        BookOnRecommendationsRoute(
+                            onBackClick = navigator::goBack,
+                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                        )
+                    }
+                    entry<BookOnDestination.PopularBooks> {
+                        BookOnLibraryRoute(
+                            bottomBar = bottomBar,
+                            onBackClick = navigator::goBack,
+                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                        )
                     }
                     entry<BookOnDestination.LoanHistory> {
                         BookOnLoanHistoryRoute(

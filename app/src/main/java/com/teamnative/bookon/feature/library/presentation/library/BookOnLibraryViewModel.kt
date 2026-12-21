@@ -42,6 +42,8 @@ class BookOnLibraryViewModel
         private var selectedCategoryCode: String? = null
         private var selectedSortIndex = PopularSortIndex
         private var nextPage = FirstPage
+        private var requestGeneration = 0
+        private var hasLoadedBooks = false
 
         init {
             loadCategories()
@@ -54,12 +56,15 @@ class BookOnLibraryViewModel
                 is BookOnLibraryScreenEvent.CategoryClicked -> {
                     selectedCategoryCode = event.categoryCode
                     nextPage = FirstPage
+                    mutableUiState.value = mutableUiState.value.copy(books = emptyList(), hasNext = false)
                     load(append = false)
                 }
 
                 is BookOnLibraryScreenEvent.SortClicked -> {
                     selectedSortIndex = event.sortIndex
                     nextPage = FirstPage
+                    mutableUiState.value =
+                        mutableUiState.value.copy(sortOptions = sortUiModels(), books = emptyList(), hasNext = false)
                     load(append = false)
                 }
 
@@ -95,14 +100,16 @@ class BookOnLibraryViewModel
             }
 
         /** 필터에 맞는 도서를 조회하고 성공 시 첫 목록 교체 또는 다음 페이지를 추가한다. */
-        private fun load(append: Boolean) =
+        private fun load(append: Boolean) {
+            val generation = ++requestGeneration
             viewModelScope.launch {
                 val currentUiState = mutableUiState.value
                 val previousBooks = if (append) currentUiState.books else emptyList()
-                val shouldShowInitialLoading = !append && currentUiState.books.isEmpty()
+                val shouldShowInitialLoading = !append && !hasLoadedBooks
                 mutableUiState.value =
                     currentUiState.copy(
                         isInitialLoading = shouldShowInitialLoading,
+                        isRefreshing = !append && hasLoadedBooks,
                         isPagingLoading = append,
                         errorMessage = null,
                     )
@@ -110,6 +117,8 @@ class BookOnLibraryViewModel
 
                 when (val result = getBooks(nextPage, PageSize, sort, selectedCategoryCode)) {
                     is NetworkResult.Success -> {
+                        if (generation != requestGeneration) return@launch
+                        hasLoadedBooks = true
                         nextPage = result.data.page + 1
                         mutableUiState.value =
                             BookOnLibraryScreenUiState(
@@ -130,15 +139,19 @@ class BookOnLibraryViewModel
                     }
 
                     is NetworkResult.Failure -> {
+                        if (generation != requestGeneration) return@launch
+                        hasLoadedBooks = true
                         mutableUiState.value =
                             mutableUiState.value.copy(
                                 isInitialLoading = false,
+                                isRefreshing = false,
                                 isPagingLoading = false,
                                 errorMessage = result.error.toUiMessage(),
                             )
                     }
                 }
             }
+        }
 
         /** 전체 카테고리는 null, 서버 카테고리는 API 응답의 code를 선택값으로 유지한다. */
         private fun categoryUiModels(): List<BookOnLibraryCategoryUiModel> =

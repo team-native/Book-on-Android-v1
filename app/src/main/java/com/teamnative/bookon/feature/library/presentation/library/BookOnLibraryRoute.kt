@@ -12,6 +12,7 @@ import com.teamnative.bookon.core.ui.component.loading.BookOnLoadingScreen
 fun BookOnLibraryRoute(
     bottomBar: @Composable () -> Unit,
     onBookClick: (Long) -> Unit,
+    onBackClick: (() -> Unit)? = null,
     viewModel: BookOnLibraryViewModel = hiltViewModel(),
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
@@ -24,6 +25,7 @@ fun BookOnLibraryRoute(
             bottomBar = bottomBar,
             onEvent = viewModel::onEvent,
             onBookClick = onBookClick,
+            onBackClick = onBackClick,
         )
     }
 }

@@ -11,6 +11,8 @@ import com.teamnative.bookon.core.ui.component.loading.BookOnLoadingScreen
 fun BookOnHomeRoute(
     bottomBar: @Composable () -> Unit,
     onSearchClick: () -> Unit,
+    onRecommendationMoreClick: () -> Unit,
+    onPopularMoreClick: () -> Unit,
     onNewBooksClick: () -> Unit,
     onBookClick: (Long) -> Unit,
     onNotificationClick: () -> Unit,
@@ -24,10 +26,13 @@ fun BookOnHomeRoute(
             uiState = uiState,
             bottomBar = bottomBar,
             onSearchClick = onSearchClick,
-            onShowMoreClick = onNewBooksClick,
+            onRecommendationMoreClick = onRecommendationMoreClick,
+            onPopularMoreClick = onPopularMoreClick,
+            onNewBooksClick = onNewBooksClick,
             onBookClick = onBookClick,
             onNotificationClick = onNotificationClick,
             onRetryClick = viewModel::load,
+            onRetrySection = viewModel::retrySection,
         )
     }
 }

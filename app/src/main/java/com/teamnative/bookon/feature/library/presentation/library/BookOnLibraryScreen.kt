@@ -1,5 +1,6 @@
 package com.teamnative.bookon.feature.library.presentation.library
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +25,7 @@ import com.teamnative.bookon.R
 import com.teamnative.bookon.core.designsystem.theme.AppComponentSize
 import com.teamnative.bookon.core.designsystem.theme.AppSpacing
 import com.teamnative.bookon.core.designsystem.theme.BookOnTheme
+import com.teamnative.bookon.core.ui.component.bar.BookOnTopBar
 import com.teamnative.bookon.core.ui.component.card.BookOnBookCard
 import com.teamnative.bookon.core.ui.component.chip.BookOnFilterChip
 import com.teamnative.bookon.core.ui.component.loading.BookOnInlineLoadingIndicator
@@ -39,11 +41,24 @@ fun BookOnLibraryScreen(
     bottomBar: @Composable () -> Unit,
     onEvent: (BookOnLibraryScreenEvent) -> Unit,
     onBookClick: (Long) -> Unit,
+    onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+    val title =
+        stringResource(
+            libraryTitleResource(
+                onBackClick != null,
+                uiState.sortOptions.getOrNull(1)?.selected == true,
+            ),
+        )
     Scaffold(
         modifier = modifier,
         bottomBar = bottomBar,
+        topBar = {
+            if (onBackClick != null) {
+                BookOnTopBar(title = title, onBackClick = onBackClick)
+            }
+        },
         containerColor = MaterialTheme.colorScheme.surface,
     ) { innerPadding ->
         LazyVerticalGrid(
@@ -65,7 +80,7 @@ fun BookOnLibraryScreen(
                 },
             ) {
                 BookOnLibraryHeader(
-                    title = stringResource(R.string.nav_library),
+                    title = title,
                     sortOptions = uiState.sortOptions,
                     onSortClick = { sortIndex ->
                         onEvent(BookOnLibraryScreenEvent.SortClicked(sortIndex))
@@ -108,7 +123,13 @@ fun BookOnLibraryScreen(
                     }
                 }
             }
-            if (uiState.errorMessage == null && uiState.books.isEmpty()) {
+            if (uiState.isRefreshing) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    BookOnInlineLoadingIndicator()
+                    Text(stringResource(R.string.loading))
+                }
+            }
+            if (!uiState.isRefreshing && uiState.errorMessage == null && uiState.books.isEmpty()) {
                 item(
                     span = {
                         GridItemSpan(maxLineSpan)
@@ -120,14 +141,21 @@ fun BookOnLibraryScreen(
                     )
                 }
             }
-            items(uiState.books) { book ->
+            items(uiState.books, key = { it.id }) { book ->
                 BookOnBookCard(
                     uiState = book,
                     coverWidth = AppComponentSize.LibraryBookCoverWidth,
                     coverHeight = AppComponentSize.LibraryBookCoverHeight,
                     cardWidth = AppComponentSize.LibraryBookCoverWidth,
                     placeholderColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    modifier = Modifier.clickable(role = Role.Button, onClick = { onBookClick(book.id) }),
+                    modifier =
+                        Modifier
+                            .animateItem(
+                                fadeInSpec = tween(200),
+                                fadeOutSpec = tween(100),
+                            ).clickable(role = Role.Button, onClick = {
+                                onBookClick(book.id)
+                            }),
                 )
             }
             if (uiState.isPagingLoading) {
@@ -157,6 +185,16 @@ fun BookOnLibraryScreen(
         }
     }
 }
+
+internal fun libraryTitleResource(
+    isPopularDestination: Boolean,
+    isNewSort: Boolean,
+): Int =
+    when {
+        !isPopularDestination -> R.string.nav_library
+        isNewSort -> R.string.new_books_recent
+        else -> R.string.popular_books_school
+    }
 
 @Preview(showBackground = true)
 @Composable
