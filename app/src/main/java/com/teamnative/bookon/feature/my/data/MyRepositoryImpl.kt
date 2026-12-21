@@ -129,7 +129,7 @@ private fun UserDto.toDomain() =
         profileImageUrl = profileImageUrl,
     )
 
-private fun LoanHistoryDto.toDomain() = MyLoan(loanId, bookId, title, dueDate, dDay, status)
+private fun LoanHistoryDto.toDomain() = MyLoan(loanId, bookId, title, dueDate, dDay, status, returnedAt)
 
 private fun <T, R> NetworkResult<T>.map(transform: (T) -> R): NetworkResult<R> =
     when (this) {

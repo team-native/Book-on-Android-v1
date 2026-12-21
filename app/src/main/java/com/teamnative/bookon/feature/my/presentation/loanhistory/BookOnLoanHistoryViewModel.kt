@@ -34,6 +34,7 @@ class BookOnLoanHistoryViewModel
         val uiState: StateFlow<BookOnLoanHistoryScreenUiState> = mutableUiState.asStateFlow()
         private var nextHistoryPage = FirstPage
         private var hasStartedInitialLoad = false
+        private var requestGeneration = 0
 
         init {
             loadLoans(BorrowingFilterIndex)
@@ -61,6 +62,7 @@ class BookOnLoanHistoryViewModel
         /** 반납 이력이 더 있을 때 더 보기 클릭으로 다음 페이지만 목록 뒤에 추가한다. */
         fun loadMore() =
             viewModelScope.launch {
+                val generation = requestGeneration
                 val selectedFilter = mutableUiState.value.filters.indexOfFirst { it.selected }
                 if (selectedFilter == BorrowingFilterIndex || !mutableUiState.value.hasNext ||
                     mutableUiState.value.isPagingLoading
@@ -68,7 +70,9 @@ class BookOnLoanHistoryViewModel
                     return@launch
                 }
                 mutableUiState.value = mutableUiState.value.copy(isPagingLoading = true, errorMessage = null)
-                when (val result = getLoanHistory(nextHistoryPage, PageSize, ReturnedStatus)) {
+                val result = getLoanHistory(nextHistoryPage, PageSize, ReturnedStatus)
+                if (generation != requestGeneration) return@launch
+                when (result) {
                     is NetworkResult.Success -> {
                         nextHistoryPage = result.data.page + 1
                         mutableUiState.value =
@@ -89,7 +93,8 @@ class BookOnLoanHistoryViewModel
                 }
             }
 
-        private fun loadLoans(filterIndex: Int) =
+        private fun loadLoans(filterIndex: Int) {
+            val generation = ++requestGeneration
             viewModelScope.launch {
                 nextHistoryPage = FirstPage
                 val shouldShowInitialLoading = !hasStartedInitialLoad
@@ -107,6 +112,7 @@ class BookOnLoanHistoryViewModel
                     } else {
                         getLoanHistory(FirstPage, PageSize, ReturnedStatus)
                     }
+                if (generation != requestGeneration) return@launch
                 val failure =
                     listOfNotNull(
                         currentResult,
@@ -128,6 +134,7 @@ class BookOnLoanHistoryViewModel
                         hasNext = historyPage?.hasNext == true,
                     )
             }
+        }
     }
 
 private fun defaultUiState(selectedFilterIndex: Int = BorrowingFilterIndex) =
@@ -148,7 +155,14 @@ private fun defaultUiState(selectedFilterIndex: Int = BorrowingFilterIndex) =
 private fun MyLoan.toUiModel() =
     BookOnBookListItemUiModel(
         title = title,
-        metaText = dueDate?.let { "반납 예정 $it" }.orEmpty(),
+        metaText =
+            if (status ==
+                "RETURNED"
+            ) {
+                returnedAt.orEmpty()
+            } else {
+                dueDate?.let { "반납 예정 $it" }.orEmpty()
+            },
         statusText = dDay?.let { "D - $it" },
         available = status != "BORROWED",
         id = bookId,

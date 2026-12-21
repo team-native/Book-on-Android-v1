@@ -78,6 +78,18 @@ class BookOnMyViewModelTest {
         }
 
     @Test
+    fun `서버 연체 건수는 연체 항목으로 표시한다`() =
+        runTest {
+            val viewModel = createViewModel(MyRepositoryFake())
+            advanceUntilIdle()
+            assertEquals(
+                "2권",
+                viewModel.uiState.value.stats[1]
+                    .value,
+            )
+        }
+
+    @Test
     fun `Read365 연동 성공 시 샘플 진행률 없이 연동 상태만 반영한다`() =
         runTest {
             val viewModel =

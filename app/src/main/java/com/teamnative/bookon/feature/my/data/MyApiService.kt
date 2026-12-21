@@ -60,7 +60,6 @@ interface MyApiService {
 data class MyPageDto(
     @SerialName("user") val user: UserDto,
     @SerialName("loanSummary") val loanSummary: LoanSummaryDto,
-    @SerialName("currentLoans") val currentLoans: List<UserLoanDto>,
     @SerialName("notificationSettings") val notificationSettings: NotificationSettingsDto,
 )
 
@@ -112,19 +111,9 @@ data class ProfileImageDto(
 data class LoanSummaryDto(
     @SerialName("currentLoanCount") val currentLoanCount: Int,
     @SerialName("overdueCount") val overdueCount: Int,
-    @SerialName("totalLoanCount") val totalLoanCount: Int = 0,
+    @SerialName("totalLoanCount") val totalLoanCount: Int? = null,
     @SerialName("nearestDueDate") val nearestDueDate: String? = null,
     @SerialName("nearestDueDday") val nearestDueDday: Int? = null,
-)
-
-@Serializable
-data class UserLoanDto(
-    @SerialName("loanId") val loanId: Long,
-    @SerialName("bookId") val bookId: Long,
-    @SerialName("title") val title: String,
-    @SerialName("dueDate") val dueDate: String,
-    @SerialName("dDay") val dDay: Int,
-    @SerialName("extensionAvailable") val extensionAvailable: Boolean,
 )
 
 @Serializable
