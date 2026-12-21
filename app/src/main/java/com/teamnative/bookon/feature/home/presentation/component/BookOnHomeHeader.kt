@@ -2,6 +2,8 @@ package com.teamnative.bookon.feature.home.presentation.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,6 +44,7 @@ fun BookOnHomeHeader(
     userName: String,
     notificationContentDescription: String,
     profileContentDescription: String,
+    isUserLoading: Boolean = false,
     modifier: Modifier = Modifier,
     onNotificationClick: (() -> Unit)? = null,
     onProfileClick: (() -> Unit)? = null,
@@ -61,13 +64,22 @@ fun BookOnHomeHeader(
 
             Spacer(modifier = Modifier.height(AppSpacing.Tiny))
 
-            Text(
-                text = userName,
-                style = bookOnTypography.homeUserName,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (isUserLoading) {
+                Box(
+                    Modifier
+                        .width(AppComponentSize.HomeBookCardWidth)
+                        .height(AppComponentSize.SmallChipHeight)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(AppRadius.IconButton)),
+                )
+            } else {
+                Text(
+                    text = userName,
+                    style = bookOnTypography.homeUserName,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
 
         BookOnHomeIconButton(

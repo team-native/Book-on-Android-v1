@@ -53,6 +53,10 @@ internal sealed interface BookOnDestination : NavKey {
 
     @Serializable data object NewBooks : BookOnDestination
 
+    @Serializable data object TodayRecommendations : BookOnDestination
+
+    @Serializable data object PopularBooks : BookOnDestination
+
     @Serializable data object LoanHistory : BookOnDestination
 
     @Serializable data object Favorites : BookOnDestination

@@ -1,14 +1,19 @@
 package com.teamnative.bookon.feature.library.presentation.component
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,7 +43,7 @@ fun BookOnLibraryHeader(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        Row(
+        BoxWithConstraints(
             modifier =
                 Modifier
                     .width(AppComponentSize.LibrarySortToggleWidth)
@@ -46,38 +51,54 @@ fun BookOnLibraryHeader(
                     .clip(RoundedCornerShape(AppRadius.Button))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(AppSpacing.Tiny),
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.Tiny),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            sortOptions.forEachIndexed { index, option ->
-                Box(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(AppComponentSize.LibrarySortOptionHeight)
-                            .clip(RoundedCornerShape(AppRadius.Button))
-                            .then(
+            val selectedIndex = sortOptions.indexOfFirst { it.selected }.coerceAtLeast(0)
+            val optionWidth = maxWidth / sortOptions.size.coerceAtLeast(1)
+            val selectionOffset =
+                animateDpAsState(
+                    targetValue = optionWidth * selectedIndex,
+                    animationSpec = tween(180),
+                    label = "sort selection",
+                )
+            Box(
+                Modifier
+                    .offset(
+                        x = selectionOffset.value,
+                    ).width(
+                        optionWidth,
+                    ).height(
+                        AppComponentSize.LibrarySortOptionHeight,
+                    ).shadow(
+                        AppElevation.Field,
+                        RoundedCornerShape(AppRadius.Button),
+                    ).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(AppRadius.Button)),
+            )
+            Row(modifier = Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+                sortOptions.forEachIndexed { index, option ->
+                    Box(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .height(AppComponentSize.LibrarySortOptionHeight)
+                                .clip(RoundedCornerShape(AppRadius.Button))
+                                .selectable(
+                                    selected = option.selected,
+                                    role = Role.RadioButton,
+                                    onClick = { onSortClick(index) },
+                                ).padding(horizontal = AppSpacing.Small),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = option.text,
+                            style = bookOnTypography.caption,
+                            color =
                                 if (option.selected) {
-                                    Modifier
-                                        .shadow(AppElevation.Field, RoundedCornerShape(AppRadius.Button))
-                                        .background(MaterialTheme.colorScheme.surface)
+                                    MaterialTheme.colorScheme.onSurface
                                 } else {
-                                    Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                                    MaterialTheme.colorScheme.onSurfaceVariant
                                 },
-                            ).clickable(role = Role.Button, onClick = { onSortClick(index) })
-                            .padding(horizontal = AppSpacing.Small),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = option.text,
-                        style = bookOnTypography.caption,
-                        color =
-                            if (option.selected) {
-                                MaterialTheme.colorScheme.onSurface
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                    )
+                        )
+                    }
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.teamnative.bookon.feature.home.presentation.newbooks
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import com.teamnative.bookon.R
 import com.teamnative.bookon.core.designsystem.theme.AppSpacing
@@ -31,6 +33,7 @@ fun BookOnNewBooksScreen(
     onBackClick: () -> Unit,
     onRetryClick: () -> Unit,
     onLoadMoreClick: () -> Unit,
+    onBookClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -75,7 +78,10 @@ fun BookOnNewBooksScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     rowBooks.forEach { book ->
-                        BookOnBookCard(uiState = book)
+                        BookOnBookCard(
+                            uiState = book,
+                            modifier = Modifier.clickable(role = Role.Button) { onBookClick(book.id) },
+                        )
                     }
 
                     if (rowBooks.size == 1) {
@@ -111,6 +117,7 @@ private fun BookOnNewBooksScreenPreview() {
             onBackClick = {},
             onRetryClick = {},
             onLoadMoreClick = {},
+            onBookClick = {},
         )
     }
 }

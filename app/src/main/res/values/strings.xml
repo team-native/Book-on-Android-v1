@@ -154,6 +154,7 @@
     <string name="summer_vacation_loan_notice_title">여름방학 도서 대출 기간 연장 안내</string>
     <string name="summer_vacation_loan_notice_description">방학 기간 동안 1인당 최대 5권, 대출 기간이 14일로 연장됩니다.\n반납은 개학일 전까지 완료해 주세요.</string>
     <string name="ai_recommendation">AI 추천</string>
+    <string name="today_recommendations">오늘의 추천</string>
     <string name="ai_recommendation_badge">AI</string>
     <string name="ai_recommendation_description">%1$s님의 대출 이력을 분석해 골랐어요</string>
     <string name="popular_books_school">우리 학교 인기 책</string>
@@ -244,6 +245,10 @@
     <string name="empty_home">표시할 홈 정보가 없어요.</string>
     <string name="error_load_new_books">신간을 불러오지 못했습니다.</string>
     <string name="error_load_books">도서 목록을 불러오지 못했습니다.</string>
+    <string name="error_load_home_profile">프로필을 불러오지 못했습니다.</string>
+    <string name="error_load_home_notice">공지사항을 불러오지 못했습니다.</string>
+    <string name="error_load_home_recommendations">추천 도서를 불러오지 못했습니다.</string>
+    <string name="error_load_home_popular">인기 도서를 불러오지 못했습니다.</string>
     <string name="error_load_favorites">관심 도서를 불러오지 못했습니다.</string>
     <string name="error_load_my_page">내 서재 정보를 불러오지 못했습니다.</string>
     <string name="error_upload_profile_image">프로필 이미지를 변경하지 못했습니다. 다시 시도해 주세요.</string>
