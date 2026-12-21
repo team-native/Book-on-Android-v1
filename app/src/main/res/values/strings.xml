@@ -200,7 +200,8 @@
     <string name="user_name_suffix_spaced">%1$s 님</string>
     <string name="student_generation_department">%1$d기 · %2$s</string>
     <string name="loaning">대출 중</string>
-    <string name="return_due_soon">반납 임박</string>
+    <string name="overdue_loans">연체</string>
+    <string name="loan_returned_date">반납 %1$s</string>
     <string name="total_loan">누적 대출</string>
     <string name="books_count">%1$d권</string>
     <string name="reading_marathon_2026">2026 독서마라톤</string>

@@ -150,22 +150,25 @@ fun BookOnMyRoute(
                     stringResource(R.string.action_retry_description)
                 },
             stats =
-                uiState.stats.ifEmpty {
-                    listOf(
-                        BookOnStatItemUiModel(
-                            label = stringResource(R.string.loaning),
-                            value = stringResource(R.string.value_unavailable),
-                        ),
-                        BookOnStatItemUiModel(
-                            label = stringResource(R.string.return_due_soon),
-                            value = stringResource(R.string.value_unavailable),
-                        ),
-                        BookOnStatItemUiModel(
-                            label = stringResource(R.string.total_loan),
-                            value = stringResource(R.string.value_unavailable),
-                        ),
-                    )
-                },
+                uiState.stats
+                    .mapIndexed { index, stat ->
+                        if (index == 1) stat.copy(label = stringResource(R.string.overdue_loans)) else stat
+                    }.ifEmpty {
+                        listOf(
+                            BookOnStatItemUiModel(
+                                label = stringResource(R.string.loaning),
+                                value = stringResource(R.string.value_unavailable),
+                            ),
+                            BookOnStatItemUiModel(
+                                label = stringResource(R.string.overdue_loans),
+                                value = stringResource(R.string.value_unavailable),
+                            ),
+                            BookOnStatItemUiModel(
+                                label = stringResource(R.string.total_loan),
+                                value = stringResource(R.string.value_unavailable),
+                            ),
+                        )
+                    },
             marathon = marathonUiState,
             menus = menuRows,
         )

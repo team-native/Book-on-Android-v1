@@ -48,7 +48,7 @@ data class MyProfile(
     val profileImageUrl: String?,
     val currentLoanCount: Int,
     val overdueCount: Int,
-    val totalLoanCount: Int,
+    val totalLoanCount: Int?,
     val notificationSettings: NotificationSettings,
 )
 
@@ -87,6 +87,7 @@ data class MyLoan(
     val dueDate: String?,
     val dDay: Int?,
     val status: String,
+    val returnedAt: String? = null,
 )
 
 data class MyLoanPage(
