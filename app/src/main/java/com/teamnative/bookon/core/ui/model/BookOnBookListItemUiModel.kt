@@ -11,4 +11,5 @@ data class BookOnBookListItemUiModel(
     val isFavorite: Boolean = false,
     val coverImageUrl: String? = null,
     val id: Long = 0L,
+    val loanId: Long? = null,
 )

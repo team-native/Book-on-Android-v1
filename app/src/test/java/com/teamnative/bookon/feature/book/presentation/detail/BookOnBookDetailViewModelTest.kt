@@ -214,7 +214,10 @@ private class DetailRepository : BookRepository {
     var favoriteGate: CompletableDeferred<Boolean>? = null
     var detailGate: CompletableDeferred<Unit>? = null
 
-    override suspend fun book(bookId: Long): NetworkResult<BookDetail> {
+    override suspend fun book(
+        bookId: Long,
+        searchSessionId: String?,
+    ): NetworkResult<BookDetail> {
         detailGate?.await()
         if (failLoad) {
             return NetworkResult.Failure(NetworkError.Network(IllegalStateException()))
@@ -235,6 +238,7 @@ private class DetailRepository : BookRepository {
     override suspend fun favorite(
         bookId: Long,
         favorite: Boolean,
+        searchSessionId: String?,
     ): NetworkResult<Boolean> {
         favoriteCalls++
         if (failMutation) {
@@ -257,6 +261,7 @@ private class DetailRepository : BookRepository {
         libraryNumber: String?,
         page: Int,
         size: Int,
+        source: com.teamnative.bookon.feature.book.domain.SearchSource,
     ) = error("unused")
 
     override suspend fun newBooks(
@@ -265,6 +270,10 @@ private class DetailRepository : BookRepository {
     ) = error("unused")
 
     override suspend fun categories() = error("unused")
+
+    override suspend fun popularKeywords() = error("not used")
+
+    override suspend fun personalizedRecommendations() = error("not used")
 
     override suspend fun todayRecommendations() = error("unused")
 

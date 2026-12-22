@@ -88,6 +88,7 @@ data class MyLoan(
     val dDay: Int?,
     val status: String,
     val returnedAt: String? = null,
+    val extensionAvailable: Boolean = false,
 )
 
 data class MyLoanPage(

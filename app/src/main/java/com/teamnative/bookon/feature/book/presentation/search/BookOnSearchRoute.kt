@@ -1,6 +1,7 @@
 package com.teamnative.bookon.feature.book.presentation.search
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -8,16 +9,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun BookOnSearchRoute(
     onBackClick: () -> Unit,
-    onBookClick: (Long) -> Unit,
+    keyword: String? = null,
+    onBookClick: (Long, String?) -> Unit,
     viewModel: BookOnSearchViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(keyword) { if (keyword != null) viewModel.searchKeyword(keyword) }
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
 
     BookOnSearchScreen(
         uiState = uiState,
         onQueryChange = viewModel::search,
         onBackClick = onBackClick,
-        onBookClick = onBookClick,
+        onBookClick = { bookId -> onBookClick(bookId, viewModel.searchSessionFor(bookId)) },
         onLoadMore = viewModel::loadNextPage,
         onRetry = {
             viewModel.search(uiState.query)

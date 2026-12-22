@@ -102,7 +102,9 @@ class BookOnLibraryViewModelTest {
                 viewModel.uiState.value.sortOptions[1]
                     .selected,
             )
-            repository.pendingBooks?.complete(NetworkResult.Success(BookPage(emptyList(), 1, false, 0)))
+            repository.pendingBooks?.complete(
+                NetworkResult.Success(BookPage(items = emptyList(), page = 1, hasNext = false, totalCount = 0)),
+            )
         }
 
     @Test
@@ -153,7 +155,7 @@ private class LibraryRepository : BookRepository {
         requestedCategoryCodes += category
         pendingBooks?.let { return it.await() }
         initialPage?.let { return NetworkResult.Success(it) }
-        return NetworkResult.Success(BookPage(emptyList(), page, hasNext = false, totalCount = 0))
+        return NetworkResult.Success(BookPage(items = emptyList(), page = page, hasNext = false, totalCount = 0))
     }
 
     override suspend fun search(
@@ -161,6 +163,7 @@ private class LibraryRepository : BookRepository {
         libraryNumber: String?,
         page: Int,
         size: Int,
+        source: com.teamnative.bookon.feature.book.domain.SearchSource,
     ) = error("not used")
 
     override suspend fun newBooks(
@@ -173,15 +176,23 @@ private class LibraryRepository : BookRepository {
             listOf(BookCategory(categoryId = 7L, code = "NOVEL", name = "소설", bookCount = 10)),
         )
 
+    override suspend fun popularKeywords() = error("not used")
+
+    override suspend fun personalizedRecommendations() = error("not used")
+
     override suspend fun todayRecommendations() = error("not used")
 
     override suspend fun purchaseLinks(bookId: Long) = error("not used")
 
-    override suspend fun book(bookId: Long) = error("not used")
+    override suspend fun book(
+        bookId: Long,
+        searchSessionId: String?,
+    ) = error("not used")
 
     override suspend fun favorite(
         bookId: Long,
         favorite: Boolean,
+        searchSessionId: String?,
     ) = error("not used")
 
     override suspend fun loan(bookId: Long) = error("not used")

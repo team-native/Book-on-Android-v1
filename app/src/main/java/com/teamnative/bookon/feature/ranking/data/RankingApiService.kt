@@ -29,6 +29,10 @@ data class ReaderRankingDto(
 data class ReaderDto(
     @SerialName("rank")
     val rank: Int,
+    @SerialName("userId")
+    val userId: Long? = null,
+    @SerialName("profileImageUrl")
+    val profileImageUrl: String? = null,
     @SerialName("name")
     val name: String,
     @SerialName("department")

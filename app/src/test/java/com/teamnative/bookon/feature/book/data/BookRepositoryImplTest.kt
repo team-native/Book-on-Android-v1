@@ -29,6 +29,7 @@ class BookRepositoryImplTest {
                             libraryNumber: String?,
                             page: Int,
                             size: Int,
+                            source: com.teamnative.bookon.feature.book.domain.SearchSource,
                         ) = error("not used")
 
                         override suspend fun newBooks(
@@ -36,15 +37,23 @@ class BookRepositoryImplTest {
                             size: Int,
                         ) = error("not used")
 
+                        override suspend fun popularKeywords() = error("not used")
+
+                        override suspend fun personalizedRecommendations() = error("not used")
+
                         override suspend fun todayRecommendations() = error("not used")
 
                         override suspend fun purchaseLinks(bookId: Long) = error("not used")
 
-                        override suspend fun book(bookId: Long) = error("not used")
+                        override suspend fun book(
+                            bookId: Long,
+                            searchSessionId: String?,
+                        ) = error("not used")
 
                         override suspend fun favorite(
                             bookId: Long,
                             favorite: Boolean,
+                            searchSessionId: String?,
                         ) = error("not used")
 
                         override suspend fun loan(bookId: Long) = error("not used")
@@ -65,23 +74,25 @@ class BookRepositoryImplTest {
         runTest {
             val remote =
                 object : BookRemoteDataSource {
-                    override suspend fun book(bookId: Long) =
-                        NetworkResult.Success(
-                            BookDetailDto(
-                                bookId = bookId,
-                                title = "책",
-                                author = "저자",
-                                publisher = "출판사",
-                                category = "분류",
-                                libraryNumber = "813",
-                                loanAvailable = false,
-                                status = null,
-                                coverUrl = "https://example.com/primary.jpg",
-                                coverImageUrl = "https://example.com/fallback.jpg",
-                                totalQuantity = 3,
-                                availableQuantity = 0,
-                            ),
-                        )
+                    override suspend fun book(
+                        bookId: Long,
+                        searchSessionId: String?,
+                    ) = NetworkResult.Success(
+                        BookDetailDto(
+                            bookId = bookId,
+                            title = "책",
+                            author = "저자",
+                            publisher = "출판사",
+                            category = "분류",
+                            libraryNumber = "813",
+                            loanAvailable = false,
+                            status = null,
+                            coverUrl = "https://example.com/primary.jpg",
+                            coverImageUrl = "https://example.com/fallback.jpg",
+                            totalQuantity = 3,
+                            availableQuantity = 0,
+                        ),
+                    )
 
                     override suspend fun categories() = error("unused")
 
@@ -97,12 +108,17 @@ class BookRepositoryImplTest {
                         libraryNumber: String?,
                         page: Int,
                         size: Int,
+                        source: com.teamnative.bookon.feature.book.domain.SearchSource,
                     ) = error("unused")
 
                     override suspend fun newBooks(
                         page: Int,
                         size: Int,
                     ) = error("unused")
+
+                    override suspend fun popularKeywords() = error("not used")
+
+                    override suspend fun personalizedRecommendations() = error("not used")
 
                     override suspend fun todayRecommendations() = error("unused")
 
@@ -111,6 +127,7 @@ class BookRepositoryImplTest {
                     override suspend fun favorite(
                         bookId: Long,
                         favorite: Boolean,
+                        searchSessionId: String?,
                     ) = error("unused")
 
                     override suspend fun loan(bookId: Long) = error("unused")

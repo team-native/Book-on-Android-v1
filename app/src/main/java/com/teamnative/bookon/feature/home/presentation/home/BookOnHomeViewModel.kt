@@ -2,11 +2,13 @@ package com.teamnative.bookon.feature.home.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.teamnative.bookon.core.network.NetworkError
 import com.teamnative.bookon.core.network.NetworkResult
 import com.teamnative.bookon.core.ui.model.BookOnBookCardUiModel
 import com.teamnative.bookon.feature.book.domain.BookSort
 import com.teamnative.bookon.feature.book.domain.GetBooksUseCase
 import com.teamnative.bookon.feature.book.domain.GetNewBooksUseCase
+import com.teamnative.bookon.feature.book.domain.GetPersonalizedRecommendationsUseCase
 import com.teamnative.bookon.feature.home.domain.GetHomeUseCase
 import com.teamnative.bookon.feature.home.domain.GetNoticesUseCase
 import com.teamnative.bookon.feature.home.presentation.model.BookOnHomeNoticeUiModel
@@ -33,6 +35,7 @@ class BookOnHomeViewModel
         private val getBooks: GetBooksUseCase,
         private val getNewBooks: GetNewBooksUseCase,
         private val getMyProfile: GetMyProfileUseCase,
+        private val getPersonalizedRecommendations: GetPersonalizedRecommendationsUseCase,
     ) : ViewModel() {
         private val mutableUiState =
             MutableStateFlow(
@@ -91,30 +94,53 @@ class BookOnHomeViewModel
                     }
 
                     HomeSection.RECOMMENDATION -> {
-                        when (val response = getHome(HomeLimit)) {
-                            is NetworkResult.Success -> {
-                                mutableUiState.update {
-                                    val recommendation = response.data.todayRecommendation
-                                    it.copy(
-                                        aiRecommendationDescription = recommendation?.reason.orEmpty(),
-                                        aiRecommendedBooks =
-                                            recommendation
-                                                ?.let { book ->
-                                                    listOf(
-                                                        BookOnBookCardUiModel(
-                                                            book.title,
-                                                            book.author,
-                                                            book.coverImageUrl,
-                                                            book.bookId,
-                                                        ),
-                                                    )
-                                                }.orEmpty(),
-                                    )
-                                }
+                        val personalized = getPersonalizedRecommendations()
+                        val book = (personalized as? NetworkResult.Success)?.data?.books?.firstOrNull()
+                        if (book != null) {
+                            mutableUiState.update {
+                                it.copy(
+                                    aiRecommendationDescription = "",
+                                    aiRecommendedBooks =
+                                        listOf(
+                                            BookOnBookCardUiModel(
+                                                title = book.title,
+                                                author = book.author,
+                                                coverImageUrl = book.coverImageUrl,
+                                                id = book.bookId,
+                                            ),
+                                        ),
+                                )
                             }
+                        } else if (personalized is NetworkResult.Failure &&
+                            (personalized.error as? NetworkError.Http)?.statusCode != 401
+                        ) {
+                            markFailure(section)
+                        } else {
+                            when (val response = getHome(HomeLimit)) {
+                                is NetworkResult.Success -> {
+                                    mutableUiState.update {
+                                        val recommendation = response.data.todayRecommendation
+                                        it.copy(
+                                            aiRecommendationDescription = recommendation?.reason.orEmpty(),
+                                            aiRecommendedBooks =
+                                                recommendation
+                                                    ?.let { today ->
+                                                        listOf(
+                                                            BookOnBookCardUiModel(
+                                                                today.title,
+                                                                today.author,
+                                                                today.coverImageUrl,
+                                                                today.bookId,
+                                                            ),
+                                                        )
+                                                    }.orEmpty(),
+                                        )
+                                    }
+                                }
 
-                            is NetworkResult.Failure -> {
-                                markFailure(section)
+                                is NetworkResult.Failure -> {
+                                    markFailure(section)
+                                }
                             }
                         }
                     }

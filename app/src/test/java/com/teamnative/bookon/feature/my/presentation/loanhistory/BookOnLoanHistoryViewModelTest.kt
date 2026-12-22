@@ -1,6 +1,10 @@
 package com.teamnative.bookon.feature.my.presentation.loanhistory
 
+import com.teamnative.bookon.core.network.NetworkError
 import com.teamnative.bookon.core.network.NetworkResult
+import com.teamnative.bookon.feature.book.domain.ExtendLoanUseCase
+import com.teamnative.bookon.feature.book.domain.LoanExtension
+import com.teamnative.bookon.feature.book.presentation.recovery.RecoveryBookRepository
 import com.teamnative.bookon.feature.my.domain.AccountDeletion
 import com.teamnative.bookon.feature.my.domain.FavoriteBookPage
 import com.teamnative.bookon.feature.my.domain.GetCurrentLoansUseCase
@@ -99,11 +103,63 @@ class BookOnLoanHistoryViewModelTest {
             )
         }
 
-    private fun model(repository: MyRepository) =
-        BookOnLoanHistoryViewModel(
-            GetCurrentLoansUseCase(repository),
-            GetLoanHistoryUseCase(repository),
-        )
+    @Test fun `전체 필터는 연체 항목을 포함하도록 ALL 상태를 요청한다`() =
+        runTest {
+            val repository = LoanRepository()
+            val viewModel = model(repository)
+            viewModel.selectFilter(2)
+            assertEquals("ALL", repository.lastStatus)
+        }
+
+    @Test fun `연장 중 중복 요청을 막고 성공 후 현재 목록을 갱신한다`() =
+        runTest {
+            val pending = CompletableDeferred<NetworkResult<LoanExtension>>()
+            var requests = 0
+            var loads = 0
+            val books =
+                RecoveryBookRepository().apply {
+                    onExtend = {
+                        requests++
+                        pending.await()
+                    }
+                }
+            val repository =
+                LoanRepository(current = {
+                    loads++
+                    NetworkResult.Success(listOf(loan("대출").copy(status = "BORROWED", extensionAvailable = true)))
+                })
+            val viewModel = model(repository, books)
+            viewModel.extendLoan(1)
+            viewModel.extendLoan(1)
+            assertEquals(1, requests)
+            pending.complete(NetworkResult.Success(LoanExtension(1, "old", "new", 1, false)))
+            assertEquals(2, loads)
+        }
+
+    @Test fun `연장 충돌 시 기존 목록을 유지한다`() =
+        runTest {
+            val books =
+                RecoveryBookRepository().apply {
+                    onExtend = { NetworkResult.Failure(NetworkError.Http(409, 4091, "연장할 수 없습니다")) }
+                }
+            val repository =
+                LoanRepository(current = {
+                    NetworkResult.Success(listOf(loan("대출").copy(status = "BORROWED", extensionAvailable = true)))
+                })
+            val viewModel = model(repository, books)
+            viewModel.extendLoan(1)
+            assertEquals(1, viewModel.uiState.value.currentLoans.size)
+            assertEquals("연장할 수 없습니다", viewModel.uiState.value.errorMessage)
+        }
+
+    private fun model(
+        repository: MyRepository,
+        books: RecoveryBookRepository = RecoveryBookRepository(),
+    ) = BookOnLoanHistoryViewModel(
+        GetCurrentLoansUseCase(repository),
+        GetLoanHistoryUseCase(repository),
+        ExtendLoanUseCase(books),
+    )
 
     private fun loan(title: String) = MyLoan(1, 2, title, "2026-12-15", null, "RETURNED", "2026-12-10")
 
@@ -113,13 +169,18 @@ class BookOnLoanHistoryViewModelTest {
             NetworkResult.Success(MyLoanPage(listOf(loan("반납 도서")), 1, false))
         },
     ) : MyRepository {
+        var lastStatus: String? = null
+
         override suspend fun currentLoans() = current()
 
         override suspend fun loanHistory(
             page: Int,
             size: Int,
             status: String,
-        ) = history(page)
+        ): NetworkResult<MyLoanPage> {
+            lastStatus = status
+            return history(page)
+        }
 
         override suspend fun profile(): NetworkResult<MyProfile> = error("unused")
 

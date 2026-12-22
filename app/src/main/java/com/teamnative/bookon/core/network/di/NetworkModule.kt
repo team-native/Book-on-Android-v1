@@ -65,7 +65,7 @@ object NetworkModule {
         HttpLoggingInterceptor().apply {
             level =
                 if (BuildConfig.ENABLE_NETWORK_LOG) {
-                    HttpLoggingInterceptor.Level.BODY
+                    HttpLoggingInterceptor.Level.NONE
                 } else {
                     HttpLoggingInterceptor.Level.NONE
                 }

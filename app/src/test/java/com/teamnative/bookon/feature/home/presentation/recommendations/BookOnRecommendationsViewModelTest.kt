@@ -3,13 +3,17 @@ package com.teamnative.bookon.feature.home.presentation.recommendations
 import com.teamnative.bookon.core.network.NetworkError
 import com.teamnative.bookon.core.network.NetworkResult
 import com.teamnative.bookon.feature.book.domain.BookRepository
+import com.teamnative.bookon.feature.book.domain.GetPersonalizedRecommendationsUseCase
+import com.teamnative.bookon.feature.book.domain.GetPopularKeywordsUseCase
 import com.teamnative.bookon.feature.book.domain.GetTodayRecommendationsUseCase
+import com.teamnative.bookon.feature.book.domain.PersonalizedRecommendations
 import com.teamnative.bookon.feature.book.domain.TodayRecommendation
 import com.teamnative.bookon.feature.book.presentation.recovery.RecoveryBookRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -22,7 +26,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BookOnRecommendationsViewModelTest {
-    private val dispatcher = UnconfinedTestDispatcher()
+    private val dispatcher = StandardTestDispatcher()
 
     @Before fun setUp() {
         Dispatchers.setMain(dispatcher)
@@ -35,21 +39,32 @@ class BookOnRecommendationsViewModelTest {
     @Test
     fun `지연 중에는 로딩을 표시하고 중복 재시도를 요청하지 않는다`() =
         runTest {
-            val pending = CompletableDeferred<NetworkResult<List<TodayRecommendation>>>()
+            val pending = CompletableDeferred<NetworkResult<PersonalizedRecommendations>>()
             var calls = 0
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun todayRecommendations(): NetworkResult<List<TodayRecommendation>> {
+                    override suspend fun personalizedRecommendations(): NetworkResult<PersonalizedRecommendations> {
                         calls++
                         return pending.await()
                     }
                 }
-            val model = BookOnRecommendationsViewModel(GetTodayRecommendationsUseCase(repository))
+            val model =
+                BookOnRecommendationsViewModel(
+                    GetPersonalizedRecommendationsUseCase(repository),
+                    GetPopularKeywordsUseCase(repository),
+                    GetTodayRecommendationsUseCase(repository),
+                )
+            advanceUntilIdle()
             assertTrue(model.state.value.loading)
             model.retry()
             model.retry()
             assertEquals(1, calls)
-            pending.complete(NetworkResult.Success(listOf(TodayRecommendation(1, "제목", "저자", null, null))))
+            pending.complete(
+                NetworkResult.Success(
+                    PersonalizedRecommendations(listOf(TodayRecommendation(1, "제목", "저자", null, null)), emptyList()),
+                ),
+            )
+            advanceUntilIdle()
             assertFalse(model.state.value.loading)
             assertEquals(
                 "제목",
@@ -65,18 +80,30 @@ class BookOnRecommendationsViewModelTest {
             var calls = 0
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun todayRecommendations(): NetworkResult<List<TodayRecommendation>> {
+                    override suspend fun personalizedRecommendations(): NetworkResult<PersonalizedRecommendations> {
                         calls++
                         return if (calls == 1) {
                             NetworkResult.Failure(NetworkError.Network(IllegalStateException()))
                         } else {
-                            NetworkResult.Success(emptyList())
+                            NetworkResult.Success(
+                                PersonalizedRecommendations(
+                                    listOf(TodayRecommendation(1, "제목", "저자", null, null)),
+                                    emptyList(),
+                                ),
+                            )
                         }
                     }
                 }
-            val model = BookOnRecommendationsViewModel(GetTodayRecommendationsUseCase(repository))
+            val model =
+                BookOnRecommendationsViewModel(
+                    GetPersonalizedRecommendationsUseCase(repository),
+                    GetPopularKeywordsUseCase(repository),
+                    GetTodayRecommendationsUseCase(repository),
+                )
+            advanceUntilIdle()
             assertTrue(model.state.value.failed)
             model.retry()
+            advanceUntilIdle()
             assertFalse(model.state.value.loading)
             assertFalse(model.state.value.failed)
             assertEquals(2, calls)

@@ -92,6 +92,17 @@ fun BookOnLoanHistoryScreen(
                 items(uiState.currentLoans) { book ->
                     BookOnBookListItem(
                         uiState = book,
+                        trailingContent =
+                            book.loanId?.let { loanId ->
+                                {
+                                    TextButton(
+                                        enabled = uiState.extendingLoanId == null,
+                                        onClick = { onEvent(BookOnLoanHistoryScreenEvent.ExtendClicked(loanId)) },
+                                    ) {
+                                        Text(stringResource(R.string.loan_extend))
+                                    }
+                                }
+                            },
                         onClick = {
                             onEvent(BookOnLoanHistoryScreenEvent.BookClicked(book.id))
                         },
@@ -105,6 +116,17 @@ fun BookOnLoanHistoryScreen(
                 items(uiState.pastLoans) { book ->
                     BookOnBookListItem(
                         uiState = book,
+                        trailingContent =
+                            book.loanId?.let { loanId ->
+                                {
+                                    TextButton(
+                                        enabled = uiState.extendingLoanId == null,
+                                        onClick = { onEvent(BookOnLoanHistoryScreenEvent.ExtendClicked(loanId)) },
+                                    ) {
+                                        Text(stringResource(R.string.loan_extend))
+                                    }
+                                }
+                            },
                         onClick = {
                             onEvent(BookOnLoanHistoryScreenEvent.BookClicked(book.id))
                         },

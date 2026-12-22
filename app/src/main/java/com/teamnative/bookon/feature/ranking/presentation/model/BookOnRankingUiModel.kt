@@ -11,6 +11,8 @@ data class BookOnRankingMemberUiModel(
     val bookCountText: String,
     @param:DrawableRes val avatarRes: Int? = null,
     val avatarContentDescription: String? = null,
+    val avatarUrl: String? = null,
+    val userId: Long? = null,
 )
 
 @Immutable

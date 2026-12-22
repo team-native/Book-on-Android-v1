@@ -15,4 +15,5 @@ data class BookOnLoanHistoryScreenUiState(
     val errorMessage: String? = null,
     val hasNext: Boolean = false,
     val isPagingLoading: Boolean = false,
+    val extendingLoanId: Long? = null,
 )

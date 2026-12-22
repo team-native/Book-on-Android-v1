@@ -46,8 +46,8 @@ class BookOnNewBooksViewModelTest {
                 NewBooksRepository(
                     pages =
                         listOf(
-                            BookPage(listOf(book(1)), page = 1, hasNext = true, totalCount = 2),
-                            BookPage(listOf(book(2)), page = 2, hasNext = false, totalCount = 2),
+                            BookPage(items = listOf(book(1)), page = 1, hasNext = true, totalCount = 2),
+                            BookPage(items = listOf(book(2)), page = 2, hasNext = false, totalCount = 2),
                         ),
                 )
             val viewModel = BookOnNewBooksViewModel(GetNewBooksUseCase(repository))
@@ -67,7 +67,7 @@ class BookOnNewBooksViewModelTest {
         runTest {
             val repository =
                 NewBooksRepository(
-                    pages = listOf(BookPage(listOf(book(1)), page = 1, hasNext = false, totalCount = 1)),
+                    pages = listOf(BookPage(items = listOf(book(1)), page = 1, hasNext = false, totalCount = 1)),
                 )
             val viewModel = BookOnNewBooksViewModel(GetNewBooksUseCase(repository))
 
@@ -111,6 +111,7 @@ private class NewBooksRepository(
         libraryNumber: String?,
         page: Int,
         size: Int,
+        source: com.teamnative.bookon.feature.book.domain.SearchSource,
     ) = error("not used")
 
     override suspend fun newBooks(
@@ -123,15 +124,23 @@ private class NewBooksRepository(
 
     override suspend fun categories(): NetworkResult<List<BookCategory>> = error("not used")
 
+    override suspend fun popularKeywords() = error("not used")
+
+    override suspend fun personalizedRecommendations() = error("not used")
+
     override suspend fun todayRecommendations(): NetworkResult<List<TodayRecommendation>> = error("not used")
 
     override suspend fun purchaseLinks(bookId: Long): NetworkResult<List<PurchaseLink>> = error("not used")
 
-    override suspend fun book(bookId: Long): NetworkResult<BookDetail> = error("not used")
+    override suspend fun book(
+        bookId: Long,
+        searchSessionId: String?,
+    ): NetworkResult<BookDetail> = error("not used")
 
     override suspend fun favorite(
         bookId: Long,
         favorite: Boolean,
+        searchSessionId: String?,
     ): NetworkResult<Boolean> = error("not used")
 
     override suspend fun loan(bookId: Long): NetworkResult<Loan> = error("not used")
