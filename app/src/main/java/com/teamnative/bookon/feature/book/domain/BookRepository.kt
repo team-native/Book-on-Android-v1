@@ -15,6 +15,7 @@ interface BookRepository {
         libraryNumber: String?,
         page: Int,
         size: Int,
+        source: SearchSource = SearchSource.ORGANIC,
     ): NetworkResult<BookPage>
 
     suspend fun newBooks(
@@ -24,15 +25,23 @@ interface BookRepository {
 
     suspend fun categories(): NetworkResult<List<BookCategory>>
 
+    suspend fun popularKeywords(): NetworkResult<List<String>>
+
+    suspend fun personalizedRecommendations(): NetworkResult<PersonalizedRecommendations>
+
     suspend fun todayRecommendations(): NetworkResult<List<TodayRecommendation>>
 
     suspend fun purchaseLinks(bookId: Long): NetworkResult<List<PurchaseLink>>
 
-    suspend fun book(bookId: Long): NetworkResult<BookDetail>
+    suspend fun book(
+        bookId: Long,
+        searchSessionId: String? = null,
+    ): NetworkResult<BookDetail>
 
     suspend fun favorite(
         bookId: Long,
         favorite: Boolean,
+        searchSessionId: String? = null,
     ): NetworkResult<Boolean>
 
     suspend fun loan(bookId: Long): NetworkResult<Loan>
@@ -54,7 +63,10 @@ data class Book(
     val status: String,
 )
 
+enum class SearchSource { ORGANIC, POPULAR, RECOMMENDATION }
+
 data class BookPage(
+    val searchSessionId: String? = null,
     val items: List<Book>,
     val page: Int,
     val hasNext: Boolean,
@@ -107,4 +119,9 @@ data class PurchaseLink(
     val provider: String,
     val label: String,
     val url: String,
+)
+
+data class PersonalizedRecommendations(
+    val books: List<TodayRecommendation>,
+    val popularKeywords: List<String>,
 )

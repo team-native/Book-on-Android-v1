@@ -42,12 +42,14 @@ class BookOnBookDetailViewModel
         private var loadJob: Job? = null
         private var mutationJob: Job? = null
         private var requestGeneration = 0L
+        private var currentSearchSessionId: String? = null
         private var lastLoadStartedAt = Long.MIN_VALUE
 
         // 도서 ID의 최신 상세 정보를 불러온다.
         fun load(
             bookId: Long,
             forceRefresh: Boolean = false,
+            searchSessionId: String? = null,
         ) {
             val sameBook = currentBookId == bookId
             if (sameBook && isMutationPending()) {
@@ -64,6 +66,7 @@ class BookOnBookDetailViewModel
                 mutationJob?.cancel()
                 _state.value = BookOnBookDetailState()
             }
+            if (!sameBook) currentSearchSessionId = searchSessionId
             currentBookId = bookId
             val generation = ++requestGeneration
             lastLoadStartedAt = System.nanoTime() / 1_000_000
@@ -76,7 +79,7 @@ class BookOnBookDetailViewModel
                 )
             loadJob =
                 viewModelScope.launch {
-                    val response = getBookDetail(bookId)
+                    val response = getBookDetail(bookId, currentSearchSessionId)
                     if (currentBookId != bookId || generation != requestGeneration) {
                         return@launch
                     }
@@ -135,7 +138,7 @@ class BookOnBookDetailViewModel
             _state.value = _state.value.copy(content = content.copy(isFavoriteSubmitting = true))
             mutationJob =
                 viewModelScope.launch {
-                    val response = toggleFavoriteUseCase(bookId, !content.isFavorite)
+                    val response = toggleFavoriteUseCase(bookId, !content.isFavorite, currentSearchSessionId)
                     if (currentBookId != bookId) {
                         return@launch
                     }

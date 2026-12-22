@@ -309,12 +309,30 @@ private fun BookOnMainNavDisplay(
                     entry<BookOnDestination.Search> {
                         BookOnSearchRoute(
                             onBackClick = navigator::goBack,
-                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                            onBookClick = {
+                                bookId,
+                                session,
+                                ->
+                                navigator.push(BookOnDestination.BookDetail(bookId, session))
+                            },
+                        )
+                    }
+                    entry<BookOnDestination.KeywordSearch> { key ->
+                        BookOnSearchRoute(
+                            keyword = key.keyword,
+                            onBackClick = navigator::goBack,
+                            onBookClick = {
+                                bookId,
+                                session,
+                                ->
+                                navigator.push(BookOnDestination.BookDetail(bookId, session))
+                            },
                         )
                     }
                     entry<BookOnDestination.BookDetail> { key ->
                         BookOnBookDetailRoute(
                             bookId = key.bookId,
+                            searchSessionId = key.searchSessionId,
                             onBackClick = navigator::goBack,
                         )
                     }
@@ -326,6 +344,7 @@ private fun BookOnMainNavDisplay(
                     }
                     entry<BookOnDestination.TodayRecommendations> {
                         BookOnRecommendationsRoute(
+                            onKeywordClick = { keyword -> navigator.push(BookOnDestination.KeywordSearch(keyword)) },
                             onBackClick = navigator::goBack,
                             onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
                         )

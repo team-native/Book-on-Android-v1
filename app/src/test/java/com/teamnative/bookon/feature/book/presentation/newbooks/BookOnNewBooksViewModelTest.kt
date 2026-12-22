@@ -111,6 +111,7 @@ private class NewBooksRepository(
         libraryNumber: String?,
         page: Int,
         size: Int,
+        source: com.teamnative.bookon.feature.book.domain.SearchSource,
     ) = error("not used")
 
     override suspend fun newBooks(
@@ -123,15 +124,23 @@ private class NewBooksRepository(
 
     override suspend fun categories(): NetworkResult<List<BookCategory>> = error("not used")
 
+    override suspend fun popularKeywords() = error("not used")
+
+    override suspend fun personalizedRecommendations() = error("not used")
+
     override suspend fun todayRecommendations(): NetworkResult<List<TodayRecommendation>> = error("not used")
 
     override suspend fun purchaseLinks(bookId: Long): NetworkResult<List<PurchaseLink>> = error("not used")
 
-    override suspend fun book(bookId: Long): NetworkResult<BookDetail> = error("not used")
+    override suspend fun book(
+        bookId: Long,
+        searchSessionId: String?,
+    ): NetworkResult<BookDetail> = error("not used")
 
     override suspend fun favorite(
         bookId: Long,
         favorite: Boolean,
+        searchSessionId: String?,
     ): NetworkResult<Boolean> = error("not used")
 
     override suspend fun loan(bookId: Long): NetworkResult<Loan> = error("not used")

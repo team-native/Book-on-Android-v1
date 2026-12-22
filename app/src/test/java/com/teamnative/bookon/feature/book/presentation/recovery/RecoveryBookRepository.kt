@@ -66,6 +66,7 @@ internal class RecoveryBookRepository : BookRepository {
         libraryNumber: String?,
         page: Int,
         size: Int,
+        source: com.teamnative.bookon.feature.book.domain.SearchSource,
     ) = onSearch(
         keyword,
         page,
@@ -78,15 +79,23 @@ internal class RecoveryBookRepository : BookRepository {
 
     override suspend fun categories() = onCategories()
 
+    override suspend fun popularKeywords() = error("not used")
+
+    override suspend fun personalizedRecommendations() = error("not used")
+
     override suspend fun todayRecommendations(): NetworkResult<List<TodayRecommendation>> = error("not used")
 
     override suspend fun purchaseLinks(bookId: Long): NetworkResult<List<PurchaseLink>> = error("not used")
 
-    override suspend fun book(bookId: Long) = onDetail(bookId)
+    override suspend fun book(
+        bookId: Long,
+        searchSessionId: String?,
+    ) = onDetail(bookId)
 
     override suspend fun favorite(
         bookId: Long,
         favorite: Boolean,
+        searchSessionId: String?,
     ) = onFavorite(
         bookId,
         favorite,

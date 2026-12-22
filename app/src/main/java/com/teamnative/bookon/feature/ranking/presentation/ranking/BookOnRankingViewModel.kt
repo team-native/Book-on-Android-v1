@@ -86,6 +86,8 @@ private fun initialRankingUiState(): BookOnRankingScreenUiState {
 private fun Reader.toUiModel() =
     BookOnRankingMemberUiModel(
         rank = rank,
+        avatarUrl = profileImageUrl,
+        userId = userId,
         name = name,
         description = department,
         bookCountText = "${loanCount}권",

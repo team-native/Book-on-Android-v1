@@ -30,7 +30,8 @@ class BookRepositoryImpl
             libraryNumber: String?,
             page: Int,
             size: Int,
-        ) = remote.search(keyword, libraryNumber, page, size).map {
+            source: com.teamnative.bookon.feature.book.domain.SearchSource,
+        ) = remote.search(keyword, libraryNumber, page, size, source).map {
             it.toDomain()
         }
 
@@ -51,6 +52,19 @@ class BookRepositoryImpl
                 }
             }
 
+        override suspend fun popularKeywords() =
+            remote.popularKeywords().map { response ->
+                response.items.map { it.keyword }
+            }
+
+        override suspend fun personalizedRecommendations() =
+            remote.personalizedRecommendations().map { response ->
+                com.teamnative.bookon.feature.book.domain.PersonalizedRecommendations(
+                    books = response.items.map { TodayRecommendation(it.bookId, it.title, it.author, null, null) },
+                    popularKeywords = response.popularKeywords.map { it.keyword },
+                )
+            }
+
         override suspend fun todayRecommendations() =
             remote.todayRecommendations().map { response ->
                 response.items.map { item ->
@@ -69,23 +83,26 @@ class BookRepositoryImpl
                 response.items.map { PurchaseLink(it.provider, it.label, it.url) }
             }
 
-        override suspend fun book(bookId: Long) =
-            remote.book(bookId).map { dto ->
-                BookDetail(
-                    book = dto.toBook(),
-                    description = dto.description,
-                    favorite = dto.favorite,
-                    locationName = dto.locationName,
-                    returnPlanDate = dto.returnPlanDate,
-                    totalQuantity = dto.totalQuantity,
-                    availableQuantity = dto.availableQuantity,
-                )
-            }
+        override suspend fun book(
+            bookId: Long,
+            searchSessionId: String?,
+        ) = remote.book(bookId, searchSessionId).map { dto ->
+            BookDetail(
+                book = dto.toBook(),
+                description = dto.description,
+                favorite = dto.favorite,
+                locationName = dto.locationName,
+                returnPlanDate = dto.returnPlanDate,
+                totalQuantity = dto.totalQuantity,
+                availableQuantity = dto.availableQuantity,
+            )
+        }
 
         override suspend fun favorite(
             bookId: Long,
             favorite: Boolean,
-        ) = remote.favorite(bookId, favorite).map { it.favorite }
+            searchSessionId: String?,
+        ) = remote.favorite(bookId, favorite, searchSessionId).map { it.favorite }
 
         override suspend fun loan(bookId: Long) =
             remote.loan(bookId).map {
@@ -101,6 +118,7 @@ class BookRepositoryImpl
 private fun BookPageDto.toDomain() =
     BookPage(
         items = items.map { it.toBook() },
+        searchSessionId = searchSessionId,
         page = pagination.page,
         hasNext = pagination.hasNext,
         totalCount = pagination.totalCount,

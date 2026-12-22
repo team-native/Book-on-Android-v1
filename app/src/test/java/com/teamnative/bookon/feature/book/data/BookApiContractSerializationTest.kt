@@ -14,6 +14,21 @@ class BookApiContractSerializationTest {
         }
 
     @Test
+    fun `검색 세션과 개인화 대체 검색어를 역직렬화한다`() {
+        val page =
+            json.decodeFromString<BookPageDto>(
+                """{"searchSessionId":"session","items":[],"pagination":{"page":1,"size":20,"totalCount":0,"totalPages":0,"hasNext":false}}""",
+            )
+        val recommendations =
+            json.decodeFromString<PersonalizedRecommendationsDto>(
+                """{"strategy":"POPULAR_KEYWORDS","items":[],"popularKeywords":[{"keyword":"소설","searchCount":3}]}""",
+            )
+        assertEquals("session", page.searchSessionId)
+        assertEquals("소설", recommendations.popularKeywords.single().keyword)
+        assertEquals("session", FavoriteRequestDto("session").searchSessionId)
+    }
+
+    @Test
     fun `실서버 도서 목록 응답을 현재 DTO로 역직렬화한다`() {
         val responseBody =
             """

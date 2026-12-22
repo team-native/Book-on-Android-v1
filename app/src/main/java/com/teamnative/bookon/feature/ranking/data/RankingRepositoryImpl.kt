@@ -23,7 +23,7 @@ class RankingRepositoryImpl
                                 result.data.year,
                                 result.data.resetPolicy,
                                 result.data.items.map {
-                                    Reader(it.rank, it.name, it.department, it.loanCount)
+                                    Reader(it.rank, it.name, it.department, it.loanCount, it.userId, it.profileImageUrl)
                                 },
                             ),
                         )

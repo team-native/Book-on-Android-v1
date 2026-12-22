@@ -20,4 +20,6 @@ data class Reader(
     val name: String,
     val department: String,
     val loanCount: Int,
+    val userId: Long? = null,
+    val profileImageUrl: String? = null,
 )

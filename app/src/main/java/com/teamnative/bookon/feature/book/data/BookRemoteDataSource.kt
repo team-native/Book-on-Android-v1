@@ -2,6 +2,7 @@ package com.teamnative.bookon.feature.book.data
 
 import com.teamnative.bookon.core.network.ApiExecutor
 import com.teamnative.bookon.core.network.NetworkResult
+import com.teamnative.bookon.feature.book.domain.SearchSource
 import javax.inject.Inject
 
 interface BookRemoteDataSource {
@@ -17,6 +18,7 @@ interface BookRemoteDataSource {
         libraryNumber: String?,
         page: Int,
         size: Int,
+        source: SearchSource,
     ): NetworkResult<BookPageDto>
 
     suspend fun newBooks(
@@ -26,15 +28,23 @@ interface BookRemoteDataSource {
 
     suspend fun categories(): NetworkResult<CategoryListDto>
 
+    suspend fun popularKeywords(): NetworkResult<PopularKeywordsDto>
+
+    suspend fun personalizedRecommendations(): NetworkResult<PersonalizedRecommendationsDto>
+
     suspend fun todayRecommendations(): NetworkResult<TodayRecommendationsDto>
 
     suspend fun purchaseLinks(bookId: Long): NetworkResult<PurchaseLinkListDto>
 
-    suspend fun book(bookId: Long): NetworkResult<BookDetailDto>
+    suspend fun book(
+        bookId: Long,
+        searchSessionId: String?,
+    ): NetworkResult<BookDetailDto>
 
     suspend fun favorite(
         bookId: Long,
         favorite: Boolean,
+        searchSessionId: String?,
     ): NetworkResult<FavoriteDto>
 
     suspend fun loan(bookId: Long): NetworkResult<LoanDto>
@@ -61,8 +71,9 @@ class BookRemoteDataSourceImpl
             libraryNumber: String?,
             page: Int,
             size: Int,
+            source: SearchSource,
         ) = executor.execute {
-            publicBookApiService.search(keyword, libraryNumber, page, size)
+            authenticatedBookApiService.search(keyword, libraryNumber, page, size, source.name)
         }
 
         override suspend fun newBooks(
@@ -72,20 +83,34 @@ class BookRemoteDataSourceImpl
 
         override suspend fun categories() = executor.execute { publicBookApiService.categories() }
 
+        override suspend fun popularKeywords() = executor.execute { publicBookApiService.popularKeywords(10) }
+
+        override suspend fun personalizedRecommendations() =
+            executor.execute {
+                authenticatedBookApiService.personalizedRecommendations(10)
+            }
+
         override suspend fun todayRecommendations() = executor.execute { publicBookApiService.todayRecommendations() }
 
         override suspend fun purchaseLinks(bookId: Long) =
             executor.execute { publicBookApiService.purchaseLinks(bookId) }
 
-        override suspend fun book(bookId: Long) = executor.execute { authenticatedBookApiService.book(bookId) }
+        override suspend fun book(
+            bookId: Long,
+            searchSessionId: String?,
+        ) = executor.execute {
+            authenticatedBookApiService.book(bookId, searchSessionId)
+        }
 
         override suspend fun favorite(
             bookId: Long,
             favorite: Boolean,
+            searchSessionId: String?,
         ) = executor.execute {
             if (favorite) {
                 authenticatedBookApiService.addFavorite(
                     bookId,
+                    FavoriteRequestDto(searchSessionId),
                 )
             } else {
                 authenticatedBookApiService.removeFavorite(bookId)

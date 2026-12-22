@@ -25,6 +25,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import coil.compose.AsyncImage
+import com.teamnative.bookon.BuildConfig
 import com.teamnative.bookon.R
 import com.teamnative.bookon.core.designsystem.theme.AppComponentSize
 import com.teamnative.bookon.core.designsystem.theme.AppIconSize
@@ -106,6 +108,7 @@ private fun RankingPodiumPlace(
     ) {
         RankingAvatar(
             avatarRes = member.avatarRes,
+            avatarUrl = member.avatarUrl,
             contentDescription = member.avatarContentDescription,
             modifier = Modifier.size(avatarSize),
         )
@@ -143,6 +146,7 @@ private fun RankingPodiumPlace(
 @Composable
 private fun RankingAvatar(
     @DrawableRes avatarRes: Int?,
+    avatarUrl: String?,
     contentDescription: String?,
     modifier: Modifier = Modifier,
 ) {
@@ -153,7 +157,14 @@ private fun RankingAvatar(
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
-        if (avatarRes != null) {
+        if (!avatarUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = if (avatarUrl.startsWith("/")) BuildConfig.BASE_URL.trimEnd('/') + avatarUrl else avatarUrl,
+                contentDescription = contentDescription,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+        } else if (avatarRes != null) {
             Image(
                 modifier = Modifier.fillMaxSize(),
                 painter = painterResource(avatarRes),

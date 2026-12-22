@@ -2,8 +2,11 @@ package com.teamnative.bookon.feature.home.presentation.home
 
 import com.teamnative.bookon.core.network.NetworkError
 import com.teamnative.bookon.core.network.NetworkResult
+import com.teamnative.bookon.feature.book.domain.BookRepository
 import com.teamnative.bookon.feature.book.domain.GetBooksUseCase
 import com.teamnative.bookon.feature.book.domain.GetNewBooksUseCase
+import com.teamnative.bookon.feature.book.domain.GetPersonalizedRecommendationsUseCase
+import com.teamnative.bookon.feature.book.domain.PersonalizedRecommendations
 import com.teamnative.bookon.feature.book.presentation.recovery.RecoveryBookRepository
 import com.teamnative.bookon.feature.book.presentation.recovery.RecoveryMyRepository
 import com.teamnative.bookon.feature.home.domain.GetHomeUseCase
@@ -74,6 +77,12 @@ class BookOnHomeViewModelTest {
                     GetBooksUseCase(books),
                     GetNewBooksUseCase(books),
                     GetMyProfileUseCase(profileRepository),
+                    GetPersonalizedRecommendationsUseCase(
+                        object : BookRepository by books {
+                            override suspend fun personalizedRecommendations() =
+                                NetworkResult.Success(PersonalizedRecommendations(emptyList(), emptyList()))
+                        },
+                    ),
                 )
             assertEquals(
                 "추천",

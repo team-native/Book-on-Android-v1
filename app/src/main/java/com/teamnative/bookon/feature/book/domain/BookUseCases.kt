@@ -62,7 +62,8 @@ class SearchBooksUseCase
             libraryNumber: String?,
             page: Int,
             size: Int,
-        ) = repository.search(keyword, libraryNumber, page, size)
+            source: SearchSource = SearchSource.ORGANIC,
+        ) = repository.search(keyword, libraryNumber, page, size, source)
     }
 
 class GetBookDetailUseCase
@@ -70,7 +71,10 @@ class GetBookDetailUseCase
     constructor(
         private val repository: BookRepository,
     ) {
-        suspend operator fun invoke(bookId: Long) = repository.book(bookId)
+        suspend operator fun invoke(
+            bookId: Long,
+            searchSessionId: String? = null,
+        ) = repository.book(bookId, searchSessionId)
     }
 
 class ToggleFavoriteUseCase
@@ -81,7 +85,8 @@ class ToggleFavoriteUseCase
         suspend operator fun invoke(
             bookId: Long,
             favorite: Boolean,
-        ) = repository.favorite(bookId, favorite)
+            searchSessionId: String? = null,
+        ) = repository.favorite(bookId, favorite, searchSessionId)
     }
 
 class RequestLoanUseCase
@@ -99,4 +104,20 @@ class ExtendLoanUseCase
     ) {
         /** 현재 대출의 연장 가능 여부와 새 반납일을 서버에 확인한다. */
         suspend operator fun invoke(loanId: Long) = repository.extendLoan(loanId)
+    }
+
+class GetPersonalizedRecommendationsUseCase
+    @Inject
+    constructor(
+        private val repository: BookRepository,
+    ) {
+        suspend operator fun invoke() = repository.personalizedRecommendations()
+    }
+
+class GetPopularKeywordsUseCase
+    @Inject
+    constructor(
+        private val repository: BookRepository,
+    ) {
+        suspend operator fun invoke() = repository.popularKeywords()
     }

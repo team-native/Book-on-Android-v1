@@ -26,6 +26,7 @@ import com.teamnative.bookon.core.ui.component.loading.BookOnLoadingScreen
 fun BookOnRecommendationsRoute(
     onBackClick: () -> Unit,
     onBookClick: (Long) -> Unit,
+    onKeywordClick: (String) -> Unit,
     viewModel: BookOnRecommendationsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -47,8 +48,11 @@ fun BookOnRecommendationsRoute(
                         Text(stringResource(R.string.error_load_books))
                         Button(onClick = viewModel::retry) { Text(stringResource(R.string.action_retry)) }
                     }
-                } else if (state.books.isEmpty()) {
+                } else if (state.books.isEmpty() && state.popularKeywords.isEmpty()) {
                     item { Text(stringResource(R.string.empty_books)) }
+                }
+                items(state.popularKeywords) { keyword ->
+                    Text(keyword, modifier = Modifier.clickable { onKeywordClick(keyword) })
                 }
                 items(state.books, key = { it.bookId }) { book ->
                     BookOnBookListItem(

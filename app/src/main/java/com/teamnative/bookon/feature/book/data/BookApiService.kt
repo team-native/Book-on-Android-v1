@@ -13,6 +13,11 @@ import retrofit2.http.Query
 
 /** 로그인 여부와 무관하게 호출하는 도서 조회 HTTP 계약이다. */
 interface BookPublicApiService {
+    @GET("recommend/popular-keywords")
+    suspend fun popularKeywords(
+        @Query("limit") limit: Int,
+    ): Response<ApiEnvelope<PopularKeywordsDto>>
+
     @GET("books")
     suspend fun books(
         @Query("page") page: Int? = null,
@@ -49,14 +54,30 @@ interface BookPublicApiService {
 
 /** access token이 있으면 첨부하고, 없으면 선택 인증 상세 조회만 허용하는 도서 HTTP 계약이다. */
 interface BookAuthenticatedApiService {
+    @GET("recommend/user")
+    suspend fun personalizedRecommendations(
+        @Query("top_k") limit: Int,
+    ): Response<ApiEnvelope<PersonalizedRecommendationsDto>>
+
+    @GET("books/search")
+    suspend fun search(
+        @Query("keyword") keyword: String?,
+        @Query("libraryNumber") libraryNumber: String?,
+        @Query("page") page: Int?,
+        @Query("size") size: Int?,
+        @Query("source") source: String,
+    ): Response<ApiEnvelope<BookPageDto>>
+
     @GET("books/{bookId}")
     suspend fun book(
         @Path("bookId") bookId: Long,
+        @Query("searchSessionId") searchSessionId: String? = null,
     ): Response<ApiEnvelope<BookDetailDto>>
 
     @POST("books/{bookId}/favorite")
     suspend fun addFavorite(
         @Path("bookId") bookId: Long,
+        @Body body: FavoriteRequestDto = FavoriteRequestDto(),
     ): Response<ApiEnvelope<FavoriteDto>>
 
     @DELETE("books/{bookId}/favorite")
@@ -77,6 +98,7 @@ interface BookAuthenticatedApiService {
 
 @Serializable
 data class BookPageDto(
+    @SerialName("searchSessionId") val searchSessionId: String? = null,
     @SerialName("items") val items: List<BookDto>,
     @SerialName("pagination") val pagination: PaginationDto,
 )
@@ -193,4 +215,35 @@ data class PurchaseLinkDto(
 data class FavoriteDto(
     @SerialName("bookId") val bookId: Long,
     @SerialName("favorite") val favorite: Boolean,
+)
+
+@Serializable
+data class FavoriteRequestDto(
+    @SerialName("searchSessionId") val searchSessionId: String? = null,
+)
+
+@Serializable
+data class PersonalizedRecommendationsDto(
+    @SerialName("strategy") val strategy: String,
+    @SerialName("items") val items: List<PersonalizedBookDto>,
+    @SerialName("popularKeywords") val popularKeywords: List<PopularKeywordDto>,
+)
+
+@Serializable
+data class PersonalizedBookDto(
+    @SerialName("bookId") val bookId: Long,
+    @SerialName("title") val title: String,
+    @SerialName("author") val author: String,
+)
+
+@Serializable
+data class PopularKeywordDto(
+    @SerialName("keyword") val keyword: String,
+    @SerialName("searchCount") val searchCount: Int,
+)
+
+@Serializable
+data class PopularKeywordsDto(
+    @SerialName("items") val items: List<PopularKeywordDto>,
+    @SerialName("periodDays") val periodDays: Int,
 )
