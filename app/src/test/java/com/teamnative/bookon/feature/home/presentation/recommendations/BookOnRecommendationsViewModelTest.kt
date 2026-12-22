@@ -12,7 +12,8 @@ import com.teamnative.bookon.feature.book.presentation.recovery.RecoveryBookRepo
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -25,7 +26,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BookOnRecommendationsViewModelTest {
-    private val dispatcher = UnconfinedTestDispatcher()
+    private val dispatcher = StandardTestDispatcher()
 
     @Before fun setUp() {
         Dispatchers.setMain(dispatcher)
@@ -53,6 +54,7 @@ class BookOnRecommendationsViewModelTest {
                     GetPopularKeywordsUseCase(repository),
                     GetTodayRecommendationsUseCase(repository),
                 )
+            advanceUntilIdle()
             assertTrue(model.state.value.loading)
             model.retry()
             model.retry()
@@ -62,6 +64,7 @@ class BookOnRecommendationsViewModelTest {
                     PersonalizedRecommendations(listOf(TodayRecommendation(1, "제목", "저자", null, null)), emptyList()),
                 ),
             )
+            advanceUntilIdle()
             assertFalse(model.state.value.loading)
             assertEquals(
                 "제목",
@@ -82,7 +85,12 @@ class BookOnRecommendationsViewModelTest {
                         return if (calls == 1) {
                             NetworkResult.Failure(NetworkError.Network(IllegalStateException()))
                         } else {
-                            NetworkResult.Success(PersonalizedRecommendations(emptyList(), emptyList()))
+                            NetworkResult.Success(
+                                PersonalizedRecommendations(
+                                    listOf(TodayRecommendation(1, "제목", "저자", null, null)),
+                                    emptyList(),
+                                ),
+                            )
                         }
                     }
                 }
@@ -92,8 +100,10 @@ class BookOnRecommendationsViewModelTest {
                     GetPopularKeywordsUseCase(repository),
                     GetTodayRecommendationsUseCase(repository),
                 )
+            advanceUntilIdle()
             assertTrue(model.state.value.failed)
             model.retry()
+            advanceUntilIdle()
             assertFalse(model.state.value.loading)
             assertFalse(model.state.value.failed)
             assertEquals(2, calls)
