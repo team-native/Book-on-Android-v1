@@ -269,4 +269,5 @@
     <string name="book_detail_title_description">도서 상세</string>
     <string name="book_detail_favorite_add">관심도서 추가</string>
     <string name="book_detail_favorite_remove">관심도서 제외</string>
+    <string name="loan_extend">연장</string>
 </resources>

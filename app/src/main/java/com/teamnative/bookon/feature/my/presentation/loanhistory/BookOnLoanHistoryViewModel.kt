@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.teamnative.bookon.core.network.NetworkResult
 import com.teamnative.bookon.core.ui.model.BookOnBookListItemUiModel
 import com.teamnative.bookon.core.ui.model.BookOnFilterChipUiModel
+import com.teamnative.bookon.feature.book.domain.ExtendLoanUseCase
 import com.teamnative.bookon.feature.my.domain.GetCurrentLoansUseCase
 import com.teamnative.bookon.feature.my.domain.GetLoanHistoryUseCase
 import com.teamnative.bookon.feature.my.domain.MyLoan
@@ -29,6 +30,7 @@ class BookOnLoanHistoryViewModel
     constructor(
         private val getCurrentLoans: GetCurrentLoansUseCase,
         private val getLoanHistory: GetLoanHistoryUseCase,
+        private val extendLoanUseCase: ExtendLoanUseCase,
     ) : ViewModel() {
         private val mutableUiState = MutableStateFlow(defaultUiState())
         val uiState: StateFlow<BookOnLoanHistoryScreenUiState> = mutableUiState.asStateFlow()
@@ -48,6 +50,36 @@ class BookOnLoanHistoryViewModel
                 return
             }
             loadLoans(filterIndex)
+        }
+
+        /** 현재 대출의 연장을 요청하고 성공하면 선택한 목록을 갱신한다. */
+        fun extendLoan(loanId: Long) {
+            if (mutableUiState.value.extendingLoanId != null ||
+                (mutableUiState.value.currentLoans + mutableUiState.value.pastLoans).none { it.loanId == loanId }
+            ) {
+                return
+            }
+            mutableUiState.value = mutableUiState.value.copy(extendingLoanId = loanId, errorMessage = null)
+            viewModelScope.launch {
+                try {
+                    when (val extension = extendLoanUseCase(loanId)) {
+                        is NetworkResult.Success -> {
+                            val filter =
+                                mutableUiState.value.filters
+                                    .indexOfFirst { it.selected }
+                                    .coerceAtLeast(0)
+                            loadLoans(filter)
+                        }
+
+                        is NetworkResult.Failure -> {
+                            mutableUiState.value =
+                                mutableUiState.value.copy(errorMessage = failureMessage(extension.error))
+                        }
+                    }
+                } finally {
+                    mutableUiState.value = mutableUiState.value.copy(extendingLoanId = null)
+                }
+            }
         }
 
         /** 오류 화면의 재시도는 현재 선택된 필터를 그대로 다시 조회한다. */
@@ -70,7 +102,18 @@ class BookOnLoanHistoryViewModel
                     return@launch
                 }
                 mutableUiState.value = mutableUiState.value.copy(isPagingLoading = true, errorMessage = null)
-                val result = getLoanHistory(nextHistoryPage, PageSize, ReturnedStatus)
+                val result =
+                    getLoanHistory(
+                        nextHistoryPage,
+                        PageSize,
+                        if (selectedFilter ==
+                            AllFilterIndex
+                        ) {
+                            "ALL"
+                        } else {
+                            ReturnedStatus
+                        },
+                    )
                 if (generation != requestGeneration) return@launch
                 when (result) {
                     is NetworkResult.Success -> {
@@ -102,15 +145,26 @@ class BookOnLoanHistoryViewModel
                 mutableUiState.value =
                     defaultUiState(filterIndex).copy(
                         isInitialLoading = shouldShowInitialLoading,
+                        extendingLoanId = mutableUiState.value.extendingLoanId,
                     )
-                val currentResult = if (filterIndex == ReturnedFilterIndex) null else getCurrentLoans()
+                val currentResult = if (filterIndex == BorrowingFilterIndex) getCurrentLoans() else null
                 val historyResult =
                     if (filterIndex ==
                         BorrowingFilterIndex
                     ) {
                         null
                     } else {
-                        getLoanHistory(FirstPage, PageSize, ReturnedStatus)
+                        getLoanHistory(
+                            FirstPage,
+                            PageSize,
+                            if (filterIndex ==
+                                AllFilterIndex
+                            ) {
+                                "ALL"
+                            } else {
+                                ReturnedStatus
+                            },
+                        )
                     }
                 if (generation != requestGeneration) return@launch
                 val failure =
@@ -129,6 +183,7 @@ class BookOnLoanHistoryViewModel
                 nextHistoryPage = (historyPage?.page ?: FirstPage) + 1
                 mutableUiState.value =
                     defaultUiState(filterIndex).copy(
+                        extendingLoanId = mutableUiState.value.extendingLoanId,
                         currentLoans = currentLoans,
                         pastLoans = pastLoans,
                         hasNext = historyPage?.hasNext == true,
@@ -147,7 +202,7 @@ private fun defaultUiState(selectedFilterIndex: Int = BorrowingFilterIndex) =
                 )
             },
         currentTitle = "대출 중",
-        pastTitle = "지난 대출",
+        pastTitle = if (selectedFilterIndex == AllFilterIndex) "전체 대출" else "지난 대출",
         currentLoans = emptyList(),
         pastLoans = emptyList(),
     )
@@ -166,6 +221,7 @@ private fun MyLoan.toUiModel() =
         statusText = dDay?.let { "D - $it" },
         available = status != "BORROWED",
         id = bookId,
+        loanId = loanId.takeIf { extensionAvailable && status == "BORROWED" },
     )
 
 private fun failureMessage(error: com.teamnative.bookon.core.network.NetworkError): String =

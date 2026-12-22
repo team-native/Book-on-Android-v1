@@ -12,6 +12,10 @@ sealed interface BookOnLoanHistoryScreenEvent {
         val bookId: Long,
     ) : BookOnLoanHistoryScreenEvent
 
+    data class ExtendClicked(
+        val loanId: Long,
+    ) : BookOnLoanHistoryScreenEvent
+
     data object RetryClicked : BookOnLoanHistoryScreenEvent
 
     data object LoadMoreClicked : BookOnLoanHistoryScreenEvent
