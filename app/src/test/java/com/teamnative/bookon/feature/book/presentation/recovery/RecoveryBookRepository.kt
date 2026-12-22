@@ -124,10 +124,10 @@ internal fun page(
     hasNext: Boolean = false,
 ) = NetworkResult.Success(
     BookPage(
-        listOf(book(id)),
-        if (id == 2L) 2 else 1,
-        hasNext,
-        1,
+        items = listOf(book(id)),
+        page = if (id == 2L) 2 else 1,
+        hasNext = hasNext,
+        totalCount = 1,
     ),
 )
 

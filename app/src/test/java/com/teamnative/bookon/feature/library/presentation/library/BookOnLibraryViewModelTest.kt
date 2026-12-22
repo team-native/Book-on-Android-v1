@@ -102,7 +102,9 @@ class BookOnLibraryViewModelTest {
                 viewModel.uiState.value.sortOptions[1]
                     .selected,
             )
-            repository.pendingBooks?.complete(NetworkResult.Success(BookPage(emptyList(), 1, false, 0)))
+            repository.pendingBooks?.complete(
+                NetworkResult.Success(BookPage(items = emptyList(), page = 1, hasNext = false, totalCount = 0)),
+            )
         }
 
     @Test
@@ -153,7 +155,7 @@ private class LibraryRepository : BookRepository {
         requestedCategoryCodes += category
         pendingBooks?.let { return it.await() }
         initialPage?.let { return NetworkResult.Success(it) }
-        return NetworkResult.Success(BookPage(emptyList(), page, hasNext = false, totalCount = 0))
+        return NetworkResult.Success(BookPage(items = emptyList(), page = page, hasNext = false, totalCount = 0))
     }
 
     override suspend fun search(

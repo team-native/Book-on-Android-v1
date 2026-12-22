@@ -51,6 +51,7 @@ class BookOnRecommendationsViewModelTest {
                 BookOnRecommendationsViewModel(
                     GetPersonalizedRecommendationsUseCase(repository),
                     GetPopularKeywordsUseCase(repository),
+                    GetTodayRecommendationsUseCase(repository),
                 )
             assertTrue(model.state.value.loading)
             model.retry()
@@ -89,6 +90,7 @@ class BookOnRecommendationsViewModelTest {
                 BookOnRecommendationsViewModel(
                     GetPersonalizedRecommendationsUseCase(repository),
                     GetPopularKeywordsUseCase(repository),
+                    GetTodayRecommendationsUseCase(repository),
                 )
             assertTrue(model.state.value.failed)
             model.retry()

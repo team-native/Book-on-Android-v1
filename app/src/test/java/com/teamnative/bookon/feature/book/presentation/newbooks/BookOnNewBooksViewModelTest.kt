@@ -46,8 +46,8 @@ class BookOnNewBooksViewModelTest {
                 NewBooksRepository(
                     pages =
                         listOf(
-                            BookPage(listOf(book(1)), page = 1, hasNext = true, totalCount = 2),
-                            BookPage(listOf(book(2)), page = 2, hasNext = false, totalCount = 2),
+                            BookPage(items = listOf(book(1)), page = 1, hasNext = true, totalCount = 2),
+                            BookPage(items = listOf(book(2)), page = 2, hasNext = false, totalCount = 2),
                         ),
                 )
             val viewModel = BookOnNewBooksViewModel(GetNewBooksUseCase(repository))
@@ -67,7 +67,7 @@ class BookOnNewBooksViewModelTest {
         runTest {
             val repository =
                 NewBooksRepository(
-                    pages = listOf(BookPage(listOf(book(1)), page = 1, hasNext = false, totalCount = 1)),
+                    pages = listOf(BookPage(items = listOf(book(1)), page = 1, hasNext = false, totalCount = 1)),
                 )
             val viewModel = BookOnNewBooksViewModel(GetNewBooksUseCase(repository))
 
