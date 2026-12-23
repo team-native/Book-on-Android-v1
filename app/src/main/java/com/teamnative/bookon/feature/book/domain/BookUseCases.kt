@@ -111,7 +111,7 @@ class GetPersonalizedRecommendationsUseCase
     constructor(
         private val repository: BookRepository,
     ) {
-        suspend operator fun invoke() = repository.personalizedRecommendations()
+        suspend operator fun invoke(limit: Int = 10) = repository.personalizedRecommendations(limit)
     }
 
 class GetPopularKeywordsUseCase

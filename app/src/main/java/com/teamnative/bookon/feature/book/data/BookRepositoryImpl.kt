@@ -57,8 +57,8 @@ class BookRepositoryImpl
                 response.items.map { it.keyword }
             }
 
-        override suspend fun personalizedRecommendations() =
-            remote.personalizedRecommendations().map { response ->
+        override suspend fun personalizedRecommendations(limit: Int) =
+            remote.personalizedRecommendations(limit).map { response ->
                 com.teamnative.bookon.feature.book.domain.PersonalizedRecommendations(
                     books = response.items.map { TodayRecommendation(it.bookId, it.title, it.author, null, null) },
                     popularKeywords = response.popularKeywords.map { it.keyword },
