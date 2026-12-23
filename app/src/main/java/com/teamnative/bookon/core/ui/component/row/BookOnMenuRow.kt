@@ -33,6 +33,7 @@ fun BookOnMenuRow(
     title: String,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
     destructive: Boolean = false,
     showDivider: Boolean = true,
     trailingContent: @Composable () -> Unit = { MenuChevron() },
@@ -45,7 +46,7 @@ fun BookOnMenuRow(
                     .height(AppComponentSize.MenuRowHeight)
                     .then(
                         if (onClick != null) {
-                            Modifier.clickable(role = Role.Button, onClick = onClick)
+                            Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                         } else {
                             Modifier
                         },
@@ -56,7 +57,12 @@ fun BookOnMenuRow(
                 modifier = Modifier.weight(1f),
                 text = title,
                 style = bookOnTypography.bodySemiBold,
-                color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                color =
+                    when {
+                        !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
+                        destructive -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
             )
             trailingContent()
         }

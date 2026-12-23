@@ -39,6 +39,7 @@ class BookOnMyViewModel
         val uiState: StateFlow<BookOnMyScreenUiState> = mutableUiState.asStateFlow()
         private var profileRefreshJob: Job? = null
         private var read365RefreshJob: Job? = null
+        private var notificationSettingsRevision = 0L
 
         init {
             refresh()
@@ -50,6 +51,10 @@ class BookOnMyViewModel
             refreshRead365Link()
         }
 
+        fun retryRead365() {
+            refreshRead365Link()
+        }
+
         /** 사용자·대출 요약과 알림 설정을 조회하며 진행 중인 중복 요청은 만들지 않는다. */
         private fun refreshProfile() {
             if (profileRefreshJob?.isActive == true) {
@@ -58,7 +63,13 @@ class BookOnMyViewModel
 
             profileRefreshJob =
                 viewModelScope.launch {
-                    mutableUiState.value = mutableUiState.value.copy(errorMessage = null)
+                    val settingsRevisionAtRequest = notificationSettingsRevision
+                    val settingsUpdatingAtRequest = mutableUiState.value.isNotificationSettingsUpdating
+                    mutableUiState.value =
+                        mutableUiState.value.copy(
+                            errorMessage = null,
+                            isInitialLoading = !mutableUiState.value.hasProfile,
+                        )
                     when (val result = getMyProfile()) {
                         is NetworkResult.Success -> {
                             mutableUiState.value =
@@ -75,9 +86,18 @@ class BookOnMyViewModel
                                                 result.data.totalLoanCount?.let { "${it}권" } ?: "-",
                                             ),
                                         ),
-                                    notificationSettings = result.data.notificationSettings,
+                                    notificationSettings =
+                                        if (settingsRevisionAtRequest == notificationSettingsRevision &&
+                                            !settingsUpdatingAtRequest &&
+                                            !mutableUiState.value.isNotificationSettingsUpdating
+                                        ) {
+                                            result.data.notificationSettings
+                                        } else {
+                                            mutableUiState.value.notificationSettings
+                                        },
                                     profileImageErrorMessage = null,
                                     isInitialLoading = false,
+                                    hasProfile = true,
                                 )
                         }
 
@@ -134,23 +154,33 @@ class BookOnMyViewModel
                 )
         }
 
-        /** 알림 설정 완료 시 서버 값을 갱신하고 성공하면 마이페이지 정보를 다시 불러온다. */
+        /** 알림 설정 응답이 늦은 프로필 조회 결과로 덮이지 않도록 갱신 시점을 구분한다. */
         fun updateNotifications(
             dueDateReminder: Boolean,
             newBookReminder: Boolean,
             noticeReminder: Boolean,
         ) = viewModelScope.launch {
-            when (val result = updateNotificationSettings(dueDateReminder, newBookReminder, noticeReminder)) {
-                is NetworkResult.Success -> {
-                    mutableUiState.value = mutableUiState.value.copy(notificationSettings = result.data)
-                }
+            if (mutableUiState.value.isNotificationSettingsUpdating || !mutableUiState.value.hasProfile) {
+                return@launch
+            }
+            notificationSettingsRevision++
+            mutableUiState.value = mutableUiState.value.copy(isNotificationSettingsUpdating = true)
+            try {
+                when (val result = updateNotificationSettings(dueDateReminder, newBookReminder, noticeReminder)) {
+                    is NetworkResult.Success -> {
+                        mutableUiState.value = mutableUiState.value.copy(notificationSettings = result.data)
+                    }
 
-                is NetworkResult.Failure -> {
-                    mutableUiState.value =
-                        mutableUiState.value.copy(
-                            errorMessage = result.error.toUiMessage(),
-                        )
+                    is NetworkResult.Failure -> {
+                        mutableUiState.value =
+                            mutableUiState.value.copy(
+                                errorMessage = result.error.toUiMessage(),
+                            )
+                    }
                 }
+            } finally {
+                notificationSettingsRevision++
+                mutableUiState.value = mutableUiState.value.copy(isNotificationSettingsUpdating = false)
             }
         }
 
@@ -198,22 +228,28 @@ class BookOnMyViewModel
 
             read365RefreshJob =
                 viewModelScope.launch {
+                    mutableUiState.value =
+                        mutableUiState.value.copy(isReadingMarathonLoading = true)
                     when (val result = getRead365MyInfo()) {
                         is NetworkResult.Success -> {
                             mutableUiState.value =
                                 mutableUiState.value.copy(
                                     isReadingMarathonLinked = true,
+                                    isReadingMarathonStatusKnown = true,
+                                    isReadingMarathonLoading = false,
                                 )
                         }
 
                         is NetworkResult.Failure -> {
                             val isLinkRequired = (result.error as? NetworkError.Http)?.errorCode == 4014
-                            if (isLinkRequired) {
-                                mutableUiState.value =
-                                    mutableUiState.value.copy(
-                                        isReadingMarathonLinked = false,
-                                    )
-                            }
+                            mutableUiState.value =
+                                mutableUiState.value.copy(
+                                    isReadingMarathonLinked =
+                                        if (isLinkRequired) false else mutableUiState.value.isReadingMarathonLinked,
+                                    isReadingMarathonStatusKnown =
+                                        isLinkRequired || mutableUiState.value.isReadingMarathonStatusKnown,
+                                    isReadingMarathonLoading = false,
+                                )
                         }
                     }
                 }

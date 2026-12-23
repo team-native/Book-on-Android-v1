@@ -25,6 +25,7 @@ import com.teamnative.bookon.feature.my.domain.ProfileImage
 import com.teamnative.bookon.feature.my.domain.RequestAccountDeletionUseCase
 import com.teamnative.bookon.feature.my.domain.UpdateNotificationSettingsUseCase
 import com.teamnative.bookon.feature.my.domain.UploadProfileImageUseCase
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -55,6 +56,149 @@ class BookOnMyViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    @Test
+    fun `프로필과 Read365는 각각 완료되며 재조회 중 기존 값을 유지한다`() =
+        runTest {
+            var profileResponse = CompletableDeferred<NetworkResult<MyProfile>>()
+            val read365Response = CompletableDeferred<NetworkResult<Read365MyInfo>>()
+            val repository =
+                object : MyRepository by MyRepositoryFake() {
+                    override suspend fun profile() = profileResponse.await()
+                }
+            val marathonRepository =
+                object : MarathonRepository {
+                    override suspend fun read365MyInfo() = read365Response.await()
+                }
+            val viewModel = createViewModel(repository, marathonRepository)
+
+            assertTrue(viewModel.uiState.value.isInitialLoading)
+            assertFalse(viewModel.uiState.value.isReadingMarathonStatusKnown)
+            profileResponse.complete(NetworkResult.Success(profile()))
+            advanceUntilIdle()
+            assertFalse(viewModel.uiState.value.isInitialLoading)
+            assertFalse(viewModel.uiState.value.isReadingMarathonStatusKnown)
+
+            profileResponse = CompletableDeferred()
+            viewModel.refresh()
+            assertEquals("홍길동", viewModel.uiState.value.userNameText)
+            assertFalse(viewModel.uiState.value.isInitialLoading)
+            profileResponse.complete(NetworkResult.Failure(NetworkError.Network(IllegalStateException())))
+            read365Response.complete(NetworkResult.Success(Read365MyInfo("read365-id")))
+            advanceUntilIdle()
+            assertEquals("홍길동", viewModel.uiState.value.userNameText)
+            assertTrue(viewModel.uiState.value.errorMessage != null)
+            assertTrue(viewModel.uiState.value.isReadingMarathonStatusKnown)
+            assertTrue(viewModel.uiState.value.isReadingMarathonLinked)
+        }
+
+    @Test
+    fun `프로필 첫 조회 실패 후 재시도는 프로필만 다시 로딩한다`() =
+        runTest {
+            var profileResponse = CompletableDeferred<NetworkResult<MyProfile>>()
+            profileResponse.complete(NetworkResult.Failure(NetworkError.Network(IllegalStateException())))
+            val repository =
+                object : MyRepository by MyRepositoryFake() {
+                    override suspend fun profile() = profileResponse.await()
+                }
+            val viewModel = createViewModel(repository)
+            advanceUntilIdle()
+            assertFalse(viewModel.uiState.value.isInitialLoading)
+            assertFalse(viewModel.uiState.value.hasProfile)
+            assertTrue(viewModel.uiState.value.errorMessage != null)
+
+            profileResponse = CompletableDeferred()
+            viewModel.refresh()
+            assertTrue(viewModel.uiState.value.isInitialLoading)
+            assertEquals(null, viewModel.uiState.value.errorMessage)
+            profileResponse.complete(NetworkResult.Success(profile()))
+            advanceUntilIdle()
+            assertTrue(viewModel.uiState.value.hasProfile)
+            assertFalse(viewModel.uiState.value.isInitialLoading)
+        }
+
+    @Test
+    fun `Read365 연동 필요와 네트워크 실패를 구분한다`() =
+        runTest {
+            var read365Result: NetworkResult<Read365MyInfo> =
+                NetworkResult.Failure(NetworkError.Network(IllegalStateException()))
+            val marathonRepository =
+                object : MarathonRepository {
+                    override suspend fun read365MyInfo() = read365Result
+                }
+            val viewModel = createViewModel(MyRepositoryFake(), marathonRepository)
+            advanceUntilIdle()
+            assertFalse(viewModel.uiState.value.isReadingMarathonStatusKnown)
+            assertFalse(viewModel.uiState.value.isReadingMarathonLoading)
+
+            read365Result = NetworkResult.Failure(NetworkError.Http(401, 4014, "연동 필요"))
+            viewModel.refresh()
+            advanceUntilIdle()
+            assertTrue(viewModel.uiState.value.isReadingMarathonStatusKnown)
+            assertFalse(viewModel.uiState.value.isReadingMarathonLinked)
+        }
+
+    @Test
+    fun `Read365 재시도는 프로필을 다시 조회하지 않는다`() =
+        runTest {
+            val profileCalls = AtomicInteger()
+            val read365Calls = AtomicInteger()
+            val viewModel =
+                createViewModel(
+                    MyRepositoryFake(onProfile = { profileCalls.incrementAndGet() }),
+                    MarathonRepositoryFake(onRead365MyInfo = { read365Calls.incrementAndGet() }),
+                )
+            advanceUntilIdle()
+            viewModel.retryRead365()
+            advanceUntilIdle()
+            assertEquals(1, profileCalls.get())
+            assertEquals(2, read365Calls.get())
+        }
+
+    @Test
+    fun `늦은 프로필과 알림 응답은 최신 알림 설정을 덮어쓰지 않는다`() =
+        runTest {
+            val oldSettings = NotificationSettings(false, false, false)
+            val newSettings = NotificationSettings(true, false, true)
+            var profileResponse =
+                CompletableDeferred<NetworkResult<MyProfile>>().apply {
+                    complete(NetworkResult.Success(profile().copy(notificationSettings = oldSettings)))
+                }
+            var settingsResponse = CompletableDeferred<NetworkResult<NotificationSettings>>()
+            val repository =
+                object : MyRepository by MyRepositoryFake() {
+                    override suspend fun profile() = profileResponse.await()
+
+                    override suspend fun updateNotificationSettings(
+                        dueDateReminder: Boolean,
+                        newBookReminder: Boolean,
+                        noticeReminder: Boolean,
+                    ) = settingsResponse.await()
+                }
+            val viewModel = createViewModel(repository)
+            advanceUntilIdle()
+
+            profileResponse = CompletableDeferred()
+            viewModel.refresh()
+            viewModel.updateNotifications(true, false, true)
+            assertTrue(viewModel.uiState.value.isNotificationSettingsUpdating)
+            settingsResponse.complete(NetworkResult.Success(newSettings))
+            advanceUntilIdle()
+            profileResponse.complete(NetworkResult.Success(profile().copy(notificationSettings = oldSettings)))
+            advanceUntilIdle()
+            assertEquals(newSettings, viewModel.uiState.value.notificationSettings)
+
+            settingsResponse = CompletableDeferred()
+            viewModel.updateNotifications(true, false, true)
+            profileResponse = CompletableDeferred()
+            viewModel.refresh()
+            settingsResponse.complete(NetworkResult.Success(newSettings))
+            advanceUntilIdle()
+            profileResponse.complete(NetworkResult.Success(profile().copy(notificationSettings = oldSettings)))
+            advanceUntilIdle()
+            assertEquals(newSettings, viewModel.uiState.value.notificationSettings)
+            assertFalse(viewModel.uiState.value.isNotificationSettingsUpdating)
+        }
 
     @Test
     fun `프로필 조회 성공 시 서버 프로필 이미지 URL을 화면 상태에 반영한다`() =
@@ -255,7 +399,7 @@ class BookOnMyViewModelTest {
         }
 
     private fun createViewModel(
-        repository: MyRepositoryFake,
+        repository: MyRepository,
         marathonRepository: MarathonRepository = MarathonRepositoryFake(),
         fcmRepository: FcmRepository = RecordingFcmRepository(),
         fcmTokenProvider: FcmTokenProvider = FakeFcmTokenProvider(),
