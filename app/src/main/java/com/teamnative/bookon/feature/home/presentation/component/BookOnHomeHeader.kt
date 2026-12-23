@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.teamnative.bookon.R
@@ -85,6 +86,7 @@ fun BookOnHomeHeader(
         BookOnHomeIconButton(
             iconRes = R.drawable.notification,
             contentDescription = notificationContentDescription,
+            iconSize = AppComponentSize.MinTouchTarget,
             onClick = onNotificationClick,
         )
 
@@ -103,6 +105,7 @@ private fun BookOnHomeIconButton(
     @DrawableRes iconRes: Int,
     contentDescription: String,
     modifier: Modifier = Modifier,
+    iconSize: Dp = AppComponentSize.HomeActionButton,
     onClick: (() -> Unit)? = null,
 ) {
     IconButton(
@@ -110,7 +113,7 @@ private fun BookOnHomeIconButton(
         enabled = onClick != null,
         modifier =
             modifier
-                .size(AppComponentSize.HomeActionButton)
+                .size(AppComponentSize.MinTouchTarget)
                 .clip(RoundedCornerShape(AppRadius.IconButton)),
         colors =
             IconButtonDefaults.iconButtonColors(
@@ -121,7 +124,7 @@ private fun BookOnHomeIconButton(
             ),
     ) {
         Image(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.size(iconSize),
             painter = painterResource(iconRes),
             contentDescription = contentDescription,
             contentScale = ContentScale.Fit,

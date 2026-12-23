@@ -28,7 +28,7 @@
     <string name="status_joining">참여 중</string>
 
     <!-- Auth -->
-    <string name="login_title">환영합니다 !</string>
+    <string name="login_title">환영합니다</string>
     <string name="login_description">대출 현황부터 독서마라톤까지 편리하게</string>
     <string name="login">로그인</string>
     <string name="signup">회원가입</string>
@@ -270,4 +270,5 @@
     <string name="book_detail_favorite_add">관심도서 추가</string>
     <string name="book_detail_favorite_remove">관심도서 제외</string>
     <string name="loan_extend">연장</string>
+    <string name="bookon_logo_description">BookOn 로고</string>
 </resources>
