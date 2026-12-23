@@ -70,7 +70,7 @@ class BookOnHomeViewModel
                     }
 
                     HomeSection.NOTICE -> {
-                        when (val response = getNotices(FirstPage, HomeLimit)) {
+                        when (val response = getNotices(FirstPage, 1)) {
                             is NetworkResult.Success -> {
                                 mutableUiState.update {
                                     it.copy(
@@ -94,21 +94,21 @@ class BookOnHomeViewModel
                     }
 
                     HomeSection.RECOMMENDATION -> {
-                        val personalized = getPersonalizedRecommendations()
-                        val book = (personalized as? NetworkResult.Success)?.data?.books?.firstOrNull()
-                        if (book != null) {
+                        val personalized = getPersonalizedRecommendations(HomeLimit)
+                        val recommendations = (personalized as? NetworkResult.Success)?.data?.books.orEmpty()
+                        if (recommendations.isNotEmpty()) {
                             mutableUiState.update {
                                 it.copy(
                                     aiRecommendationDescription = "",
                                     aiRecommendedBooks =
-                                        listOf(
+                                        recommendations.take(HomeLimit).map { book ->
                                             BookOnBookCardUiModel(
                                                 title = book.title,
                                                 author = book.author,
                                                 coverImageUrl = book.coverImageUrl,
                                                 id = book.bookId,
-                                            ),
-                                        ),
+                                            )
+                                        },
                                 )
                             }
                         } else if (personalized is NetworkResult.Failure &&
@@ -153,7 +153,7 @@ class BookOnHomeViewModel
                                 mutableUiState.update {
                                     it.copy(
                                         popularBooks =
-                                            response.data.items.map { book ->
+                                            response.data.items.take(HomeLimit).map { book ->
                                                 BookOnPopularBookRowUiModel(
                                                     id = book.id,
                                                     title = book.title,
@@ -177,7 +177,7 @@ class BookOnHomeViewModel
                                 mutableUiState.update {
                                     it.copy(
                                         newBooks =
-                                            response.data.items.map { book ->
+                                            response.data.items.take(HomeLimit).map { book ->
                                                 BookOnBookCardUiModel(
                                                     book.title,
                                                     book.author,
