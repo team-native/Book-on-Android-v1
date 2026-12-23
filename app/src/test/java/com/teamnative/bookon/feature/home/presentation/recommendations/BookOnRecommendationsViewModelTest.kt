@@ -46,7 +46,9 @@ class BookOnRecommendationsViewModelTest {
             var calls = 0
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun personalizedRecommendations(): NetworkResult<PersonalizedRecommendations> {
+                    override suspend fun personalizedRecommendations(
+                        limit: Int,
+                    ): NetworkResult<PersonalizedRecommendations> {
                         calls++
                         return pending.await()
                     }
@@ -83,7 +85,9 @@ class BookOnRecommendationsViewModelTest {
             var calls = 0
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun personalizedRecommendations(): NetworkResult<PersonalizedRecommendations> {
+                    override suspend fun personalizedRecommendations(
+                        limit: Int,
+                    ): NetworkResult<PersonalizedRecommendations> {
                         calls++
                         return if (calls == 1) {
                             NetworkResult.Failure(NetworkError.Network(IllegalStateException()))

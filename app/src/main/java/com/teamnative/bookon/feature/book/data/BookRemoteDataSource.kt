@@ -30,7 +30,7 @@ interface BookRemoteDataSource {
 
     suspend fun popularKeywords(): NetworkResult<PopularKeywordsDto>
 
-    suspend fun personalizedRecommendations(): NetworkResult<PersonalizedRecommendationsDto>
+    suspend fun personalizedRecommendations(limit: Int): NetworkResult<PersonalizedRecommendationsDto>
 
     suspend fun todayRecommendations(): NetworkResult<TodayRecommendationsDto>
 
@@ -85,9 +85,9 @@ class BookRemoteDataSourceImpl
 
         override suspend fun popularKeywords() = executor.execute { publicBookApiService.popularKeywords(10) }
 
-        override suspend fun personalizedRecommendations() =
+        override suspend fun personalizedRecommendations(limit: Int) =
             executor.execute {
-                authenticatedBookApiService.personalizedRecommendations(10)
+                authenticatedBookApiService.personalizedRecommendations(limit)
             }
 
         override suspend fun todayRecommendations() = executor.execute { publicBookApiService.todayRecommendations() }

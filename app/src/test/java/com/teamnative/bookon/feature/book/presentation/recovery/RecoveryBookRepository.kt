@@ -81,7 +81,7 @@ internal class RecoveryBookRepository : BookRepository {
 
     override suspend fun popularKeywords() = error("not used")
 
-    override suspend fun personalizedRecommendations() = error("not used")
+    override suspend fun personalizedRecommendations(limit: Int) = error("not used")
 
     override suspend fun todayRecommendations(): NetworkResult<List<TodayRecommendation>> = error("not used")
 

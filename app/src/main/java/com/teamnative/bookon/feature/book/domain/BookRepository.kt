@@ -27,7 +27,7 @@ interface BookRepository {
 
     suspend fun popularKeywords(): NetworkResult<List<String>>
 
-    suspend fun personalizedRecommendations(): NetworkResult<PersonalizedRecommendations>
+    suspend fun personalizedRecommendations(limit: Int): NetworkResult<PersonalizedRecommendations>
 
     suspend fun todayRecommendations(): NetworkResult<List<TodayRecommendation>>
 
