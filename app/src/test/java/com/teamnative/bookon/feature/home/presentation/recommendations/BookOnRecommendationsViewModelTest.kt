@@ -126,7 +126,9 @@ class BookOnRecommendationsViewModelTest {
             val books = CompletableDeferred<NetworkResult<List<TodayRecommendation>>>()
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun personalizedRecommendations(): NetworkResult<PersonalizedRecommendations> {
+                    override suspend fun personalizedRecommendations(
+                        limit: Int,
+                    ): NetworkResult<PersonalizedRecommendations> {
                         personalizedCalls++
                         return NetworkResult.Success(PersonalizedRecommendations(emptyList(), emptyList()))
                     }
@@ -173,7 +175,7 @@ class BookOnRecommendationsViewModelTest {
             var todayCalls = 0
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun personalizedRecommendations() =
+                    override suspend fun personalizedRecommendations(limit: Int) =
                         NetworkResult.Failure(NetworkError.Http(401, null, "인증 실패"))
 
                     override suspend fun todayRecommendations(): NetworkResult<List<TodayRecommendation>> {
@@ -198,7 +200,7 @@ class BookOnRecommendationsViewModelTest {
         runTest {
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun personalizedRecommendations() =
+                    override suspend fun personalizedRecommendations(limit: Int) =
                         NetworkResult.Failure(NetworkError.Http(401, null, "인증 실패"))
 
                     override suspend fun todayRecommendations(): NetworkResult<List<TodayRecommendation>> =
@@ -219,7 +221,7 @@ class BookOnRecommendationsViewModelTest {
         runTest {
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun personalizedRecommendations() =
+                    override suspend fun personalizedRecommendations(limit: Int) =
                         NetworkResult.Failure(NetworkError.Http(401, null, "인증 실패"))
 
                     override suspend fun todayRecommendations() =
@@ -240,7 +242,7 @@ class BookOnRecommendationsViewModelTest {
         runTest {
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun personalizedRecommendations() =
+                    override suspend fun personalizedRecommendations(limit: Int) =
                         NetworkResult.Failure(NetworkError.Network(IllegalStateException()))
                 }
             val model = createModel(repository)
@@ -257,7 +259,7 @@ class BookOnRecommendationsViewModelTest {
         runTest {
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun personalizedRecommendations() =
+                    override suspend fun personalizedRecommendations(limit: Int) =
                         NetworkResult.Success(PersonalizedRecommendations(emptyList(), emptyList()))
 
                     override suspend fun popularKeywords() =
@@ -286,7 +288,7 @@ class BookOnRecommendationsViewModelTest {
         runTest {
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun personalizedRecommendations() =
+                    override suspend fun personalizedRecommendations(limit: Int) =
                         NetworkResult.Success(PersonalizedRecommendations(emptyList(), emptyList()))
 
                     override suspend fun popularKeywords() = NetworkResult.Success(listOf("소설"))
@@ -311,7 +313,7 @@ class BookOnRecommendationsViewModelTest {
             var booksCancelled = false
             val repository =
                 object : BookRepository by RecoveryBookRepository() {
-                    override suspend fun personalizedRecommendations() =
+                    override suspend fun personalizedRecommendations(limit: Int) =
                         NetworkResult.Success(PersonalizedRecommendations(emptyList(), emptyList()))
 
                     override suspend fun popularKeywords(): NetworkResult<List<String>> {
