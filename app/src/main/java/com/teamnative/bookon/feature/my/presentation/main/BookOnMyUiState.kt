@@ -22,6 +22,10 @@ data class BookOnMyScreenUiState(
             noticeReminder = false,
         ),
     val isReadingMarathonLinked: Boolean = false,
+    val isReadingMarathonStatusKnown: Boolean = false,
+    val isReadingMarathonLoading: Boolean = false,
+    val hasProfile: Boolean = false,
+    val isNotificationSettingsUpdating: Boolean = false,
     val isProfileImageUploading: Boolean = false,
     val isInitialLoading: Boolean = false,
     val isAccountDeletionInProgress: Boolean = false,
@@ -48,4 +52,5 @@ fun initialMyUiState() =
             ),
         menus = emptyList(),
         isInitialLoading = true,
+        isReadingMarathonLoading = true,
     )

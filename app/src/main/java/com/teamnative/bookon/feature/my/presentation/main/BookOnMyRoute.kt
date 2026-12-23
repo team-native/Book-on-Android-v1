@@ -32,7 +32,6 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.teamnative.bookon.R
-import com.teamnative.bookon.core.ui.component.loading.BookOnLoadingScreen
 import com.teamnative.bookon.core.ui.model.BookOnMenuRowUiModel
 import com.teamnative.bookon.core.ui.model.BookOnStatItemUiModel
 import com.teamnative.bookon.feature.my.presentation.component.BookOnNotificationSettingsBottomSheetContent
@@ -47,7 +46,7 @@ import kotlin.math.roundToInt
 private const val PasswordChangeMenuIndex = 0
 private const val LoanHistoryMenuIndex = 1
 private const val FavoriteMenuIndex = 2
-private const val NotificationSettingsMenuIndex = 3
+internal const val NotificationSettingsMenuIndex = 3
 private const val MAX_PROFILE_IMAGE_DIMENSION = 1_024
 private const val PROFILE_IMAGE_JPEG_QUALITY = 85
 private const val MAX_PROFILE_IMAGE_BYTES = 5 * 1024 * 1024
@@ -69,11 +68,6 @@ fun BookOnMyRoute(
     var isLogoutDialogVisible by rememberSaveable { mutableStateOf(false) }
     var isNotificationSettingsVisible by rememberSaveable { mutableStateOf(false) }
     var notificationSelections by rememberSaveable { mutableStateOf(InitialNotificationSelections) }
-
-    if (uiState.isInitialLoading) {
-        BookOnLoadingScreen()
-        return
-    }
 
     val applicationContext = LocalContext.current.applicationContext
     val coroutineScope = rememberCoroutineScope()
@@ -223,6 +217,10 @@ fun BookOnMyRoute(
 
                 BookOnMyScreenEvent.RetryClicked -> {
                     viewModel.refresh()
+                }
+
+                BookOnMyScreenEvent.ReadingMarathonRetryClicked -> {
+                    viewModel.retryRead365()
                 }
             }
         },

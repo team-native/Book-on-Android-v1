@@ -8,6 +8,8 @@ internal fun sampleMyUiState() =
     BookOnMyScreenUiState(
         userNameText = "홍길동 님",
         studentInfoText = "10기 · 소프트웨어 개발과",
+        hasProfile = true,
+        isReadingMarathonStatusKnown = true,
         stats =
             listOf(
                 BookOnStatItemUiModel("대출 중", "3권"),

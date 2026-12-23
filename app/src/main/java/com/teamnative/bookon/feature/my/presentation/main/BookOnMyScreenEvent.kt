@@ -13,4 +13,6 @@ sealed interface BookOnMyScreenEvent {
     data object LogoutClicked : BookOnMyScreenEvent
 
     data object RetryClicked : BookOnMyScreenEvent
+
+    data object ReadingMarathonRetryClicked : BookOnMyScreenEvent
 }
