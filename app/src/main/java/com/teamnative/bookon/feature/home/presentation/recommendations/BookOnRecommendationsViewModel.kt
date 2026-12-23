@@ -9,6 +9,8 @@ import com.teamnative.bookon.feature.book.domain.GetPopularKeywordsUseCase
 import com.teamnative.bookon.feature.book.domain.GetTodayRecommendationsUseCase
 import com.teamnative.bookon.feature.book.domain.TodayRecommendation
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -52,23 +54,19 @@ class BookOnRecommendationsViewModel
                 val needsKeywords =
                     response is NetworkResult.Success && response.data.books.isEmpty() &&
                         response.data.popularKeywords.isEmpty()
-                val fallbackKeywords =
-                    if (needsKeywords) {
-                        (getPopularKeywords() as? NetworkResult.Success)?.data.orEmpty()
-                    } else {
-                        emptyList()
-                    }
-                if (generation != requestGeneration) return@launch
                 val needsToday =
                     when (response) {
                         is NetworkResult.Success -> response.data.books.isEmpty()
                         is NetworkResult.Failure -> (response.error as? NetworkError.Http)?.statusCode == 401
                     }
-                val fallbackBooks =
-                    if (needsToday) {
-                        (getTodayRecommendations() as? NetworkResult.Success)?.data.orEmpty()
-                    } else {
-                        emptyList()
+                val (fallbackKeywords, fallbackBooks) =
+                    coroutineScope {
+                        val keywords = if (needsKeywords) async { getPopularKeywords() } else null
+                        val books = if (needsToday) async { getTodayRecommendations() } else null
+                        val keywordResult = keywords?.await()
+                        val bookResult = books?.await()
+                        (keywordResult as? NetworkResult.Success)?.data.orEmpty() to
+                            (bookResult as? NetworkResult.Success)?.data.orEmpty()
                     }
                 if (generation != requestGeneration) return@launch
                 mutableState.value =
