@@ -177,9 +177,7 @@ object NetworkModule {
         retrofit.create(MarathonApiService::class.java)
 
     @Provides @Singleton
-    fun provideRankingApiService(
-        @Named(PublicRetrofit) retrofit: Retrofit,
-    ): RankingApiService = retrofit.create(RankingApiService::class.java)
+    fun provideRankingApiService(retrofit: Retrofit): RankingApiService = retrofit.create(RankingApiService::class.java)
 
     @Provides @Singleton
     fun provideHealthApiService(
