@@ -15,8 +15,9 @@ class BookOnHomeBookSectionTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun aiRecommendationCard_invokesBookClickWithBookId() {
+    fun aiRecommendationCard_invokesBookClickWithBookIdAndCover() {
         var clickedBookId: Long? = null
+        var clickedCover: String? = null
 
         composeTestRule.setContent {
             BookOnTheme {
@@ -28,9 +29,13 @@ class BookOnHomeBookSectionTest {
                                 title = "소프트웨어 공학",
                                 author = "저자",
                                 id = 8013595087L,
+                                coverImageUrl = "https://example.com/recommended.jpg",
                             ),
                         ),
-                    onBookClick = { bookId -> clickedBookId = bookId },
+                    onBookClick = { bookId, cover ->
+                        clickedBookId = bookId
+                        clickedCover = cover
+                    },
                 )
             }
         }
@@ -39,12 +44,14 @@ class BookOnHomeBookSectionTest {
 
         composeTestRule.runOnIdle {
             assertEquals(8013595087L, clickedBookId)
+            assertEquals("https://example.com/recommended.jpg", clickedCover)
         }
     }
 
     @Test
-    fun popularBookCard_invokesBookClickWithBookId() {
+    fun popularBookCard_invokesBookClickWithBookIdAndCover() {
         var clickedBookId: Long? = null
+        var clickedCover: String? = null
 
         composeTestRule.setContent {
             BookOnTheme {
@@ -56,9 +63,13 @@ class BookOnHomeBookSectionTest {
                                 id = 8013595088L,
                                 title = "데미안",
                                 metaText = "헤르만 헤세 · 대출가능",
+                                coverImageUrl = "https://example.com/popular.jpg",
                             ),
                         ),
-                    onBookClick = { bookId -> clickedBookId = bookId },
+                    onBookClick = { bookId, cover ->
+                        clickedBookId = bookId
+                        clickedCover = cover
+                    },
                 )
             }
         }
@@ -67,6 +78,7 @@ class BookOnHomeBookSectionTest {
 
         composeTestRule.runOnIdle {
             assertEquals(8013595088L, clickedBookId)
+            assertEquals("https://example.com/popular.jpg", clickedCover)
         }
     }
 }

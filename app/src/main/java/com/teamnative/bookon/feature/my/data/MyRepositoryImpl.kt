@@ -108,6 +108,7 @@ class MyRepositoryImpl
                             it.author,
                             it.libraryNumber,
                             it.loanAvailable,
+                            it.coverUrl?.takeIf(String::isNotBlank) ?: it.coverImageUrl?.takeIf(String::isNotBlank),
                         )
                     },
                     books.pagination?.page ?: page,
@@ -130,7 +131,17 @@ private fun UserDto.toDomain() =
     )
 
 private fun LoanHistoryDto.toDomain() =
-    MyLoan(loanId, bookId, title, dueDate, dDay, status, returnedAt, extensionAvailable)
+    MyLoan(
+        loanId = loanId,
+        bookId = bookId,
+        title = title,
+        dueDate = dueDate,
+        dDay = dDay,
+        status = status,
+        returnedAt = returnedAt,
+        extensionAvailable = extensionAvailable,
+        coverImageUrl = coverUrl?.takeIf(String::isNotBlank) ?: coverImageUrl?.takeIf(String::isNotBlank),
+    )
 
 private fun <T, R> NetworkResult<T>.map(transform: (T) -> R): NetworkResult<R> =
     when (this) {

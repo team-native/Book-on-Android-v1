@@ -14,6 +14,16 @@ class BookApiContractSerializationTest {
         }
 
     @Test
+    fun `개인화 추천 표지 주소는 두 응답 필드에서 읽는다`() {
+        val recommendation =
+            json.decodeFromString<PersonalizedBookDto>(
+                """{"bookId":1,"title":"책","author":"저자","coverUrl":"https://example.com/a.jpg","coverImageUrl":"https://example.com/b.jpg"}""",
+            )
+        assertEquals("https://example.com/a.jpg", recommendation.coverUrl)
+        assertEquals("https://example.com/b.jpg", recommendation.coverImageUrl)
+    }
+
+    @Test
     fun `검색 세션과 개인화 대체 검색어를 역직렬화한다`() {
         val page =
             json.decodeFromString<BookPageDto>(

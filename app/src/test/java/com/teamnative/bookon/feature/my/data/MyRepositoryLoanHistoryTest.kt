@@ -14,6 +14,19 @@ class MyRepositoryLoanHistoryTest {
             val page = (history as NetworkResult.Success).data
             assertEquals("2026-12-10", page.items.single().returnedAt)
             assertEquals("2026-12-15", page.items.single().dueDate)
+            assertEquals("https://example.com/loan.jpg", page.items.single().coverImageUrl)
+        }
+
+    @Test
+    fun `즐겨찾기 표지의 빈 기본 주소 대신 대체 주소를 전달한다`() =
+        runTest {
+            val books = MyRepositoryImpl(HistoryRemote()).favorites(1, 20) as NetworkResult.Success
+            assertEquals(
+                "https://example.com/favorite.jpg",
+                books.data.items
+                    .single()
+                    .coverImageUrl,
+            )
         }
 }
 
@@ -26,7 +39,17 @@ private class HistoryRemote : MyRemoteDataSource {
         LoanListDto(
             items =
                 listOf(
-                    LoanHistoryDto(1, 2, "책", "2026-12-01", "2026-12-15", "2026-12-10", null, "RETURNED"),
+                    LoanHistoryDto(
+                        1,
+                        2,
+                        "책",
+                        "2026-12-01",
+                        "2026-12-15",
+                        "2026-12-10",
+                        null,
+                        "RETURNED",
+                        coverImageUrl = "https://example.com/loan.jpg",
+                    ),
                 ),
         ),
     )
@@ -57,5 +80,22 @@ private class HistoryRemote : MyRemoteDataSource {
     override suspend fun favorites(
         page: Int,
         size: Int,
-    ): NetworkResult<FavoriteBookPageDto> = error("unused")
+    ): NetworkResult<FavoriteBookPageDto> =
+        NetworkResult.Success(
+            FavoriteBookPageDto(
+                listOf(
+                    FavoriteBookDto(
+                        2,
+                        "책",
+                        "저자",
+                        "813",
+                        1,
+                        true,
+                        "2026-12-01",
+                        coverImageUrl = "https://example.com/favorite.jpg",
+                        coverUrl = " ",
+                    ),
+                ),
+            ),
+        )
 }

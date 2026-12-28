@@ -10,6 +10,7 @@ sealed interface BookOnLoanHistoryScreenEvent {
 
     data class BookClicked(
         val bookId: Long,
+        val coverImageUrl: String? = null,
     ) : BookOnLoanHistoryScreenEvent
 
     data class ExtendClicked(

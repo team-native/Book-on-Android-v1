@@ -40,7 +40,7 @@ fun BookOnLibraryScreen(
     uiState: BookOnLibraryScreenUiState,
     bottomBar: @Composable () -> Unit,
     onEvent: (BookOnLibraryScreenEvent) -> Unit,
-    onBookClick: (Long) -> Unit,
+    onBookClick: (Long, String?) -> Unit,
     onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
@@ -154,7 +154,7 @@ fun BookOnLibraryScreen(
                                 fadeInSpec = tween(200),
                                 fadeOutSpec = tween(100),
                             ).clickable(role = Role.Button, onClick = {
-                                onBookClick(book.id)
+                                onBookClick(book.id, book.coverImageUrl)
                             }),
                 )
             }
@@ -204,7 +204,7 @@ private fun BookOnLibraryScreenPreview() {
             uiState = sampleLibraryUiState(),
             bottomBar = {},
             onEvent = {},
-            onBookClick = {},
+            onBookClick = { _, _ -> },
         )
     }
 }

@@ -12,7 +12,7 @@ import com.teamnative.bookon.core.ui.component.loading.BookOnLoadingScreen
 @Composable
 fun BookOnLoanHistoryRoute(
     onBackClick: () -> Unit,
-    onBookClick: (Long) -> Unit,
+    onBookClick: (Long, String?) -> Unit,
     viewModel: BookOnLoanHistoryViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -41,7 +41,7 @@ fun BookOnLoanHistoryRoute(
                 when (event) {
                     BookOnLoanHistoryScreenEvent.BackClicked -> onBackClick()
                     is BookOnLoanHistoryScreenEvent.FilterClicked -> viewModel.selectFilter(event.filterIndex)
-                    is BookOnLoanHistoryScreenEvent.BookClicked -> onBookClick(event.bookId)
+                    is BookOnLoanHistoryScreenEvent.BookClicked -> onBookClick(event.bookId, event.coverImageUrl)
                     is BookOnLoanHistoryScreenEvent.ExtendClicked -> viewModel.extendLoan(event.loanId)
                     BookOnLoanHistoryScreenEvent.RetryClicked -> viewModel.retry()
                     BookOnLoanHistoryScreenEvent.LoadMoreClicked -> viewModel.loadMore()

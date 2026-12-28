@@ -37,7 +37,7 @@ import com.teamnative.bookon.core.ui.model.resolve
 fun BookOnFavoriteBooksScreen(
     uiState: BookOnFavoriteBooksScreenUiState,
     onBackClick: () -> Unit,
-    onBookClick: (Long) -> Unit,
+    onBookClick: (Long, String?) -> Unit,
     onRetryClick: () -> Unit,
     onLoadMoreClick: () -> Unit,
     onRemoveFavoriteClick: (Long) -> Unit,
@@ -91,7 +91,7 @@ fun BookOnFavoriteBooksScreen(
             items(uiState.books) { book ->
                 BookOnBookListItem(
                     uiState = book,
-                    onClick = { onBookClick(book.id) },
+                    onClick = { onBookClick(book.id, book.coverImageUrl) },
                     trailingContent =
                         if (book.isFavorite) {
                             {
@@ -143,7 +143,7 @@ private fun BookOnFavoriteBooksScreenPreview() {
         BookOnFavoriteBooksScreen(
             uiState = sampleFavoriteBooksUiState(),
             onBackClick = {},
-            onBookClick = { _ -> },
+            onBookClick = { _, _ -> },
             onRetryClick = {},
             onLoadMoreClick = {},
             onRemoveFavoriteClick = {},

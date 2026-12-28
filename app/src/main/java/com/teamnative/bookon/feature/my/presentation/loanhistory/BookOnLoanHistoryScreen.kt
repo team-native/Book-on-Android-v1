@@ -104,7 +104,7 @@ fun BookOnLoanHistoryScreen(
                                 }
                             },
                         onClick = {
-                            onEvent(BookOnLoanHistoryScreenEvent.BookClicked(book.id))
+                            onEvent(BookOnLoanHistoryScreenEvent.BookClicked(book.id, book.coverImageUrl))
                         },
                     )
                 }
@@ -128,7 +128,7 @@ fun BookOnLoanHistoryScreen(
                                 }
                             },
                         onClick = {
-                            onEvent(BookOnLoanHistoryScreenEvent.BookClicked(book.id))
+                            onEvent(BookOnLoanHistoryScreenEvent.BookClicked(book.id, book.coverImageUrl))
                         },
                     )
                 }

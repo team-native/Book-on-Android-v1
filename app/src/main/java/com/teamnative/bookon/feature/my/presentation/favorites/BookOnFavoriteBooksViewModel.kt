@@ -172,6 +172,7 @@ class BookOnFavoriteBooksViewModel
                                                 available = it.loanAvailable,
                                                 isFavorite = true,
                                                 id = it.bookId,
+                                                coverImageUrl = it.coverImageUrl,
                                             )
                                         }
                                 ).filterNot {

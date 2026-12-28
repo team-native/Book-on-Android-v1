@@ -20,7 +20,8 @@ class HomeRepositoryImpl
                             bookId = recommendation.bookId,
                             title = recommendation.title,
                             author = recommendation.author,
-                            coverImageUrl = recommendation.coverImageUrl,
+                            coverImageUrl =
+                                recommendation.coverUrl?.takeIf(String::isNotBlank) ?: recommendation.coverImageUrl,
                             reason = recommendation.reason,
                         )
                     },

@@ -43,6 +43,7 @@ class BookOnBookDetailViewModel
         private var mutationJob: Job? = null
         private var requestGeneration = 0L
         private var currentSearchSessionId: String? = null
+        private var selectedCoverImageUrl: String? = null
         private var lastLoadStartedAt = Long.MIN_VALUE
 
         // 도서 ID의 최신 상세 정보를 불러온다.
@@ -50,6 +51,7 @@ class BookOnBookDetailViewModel
             bookId: Long,
             forceRefresh: Boolean = false,
             searchSessionId: String? = null,
+            coverImageUrl: String? = null,
         ) {
             val sameBook = currentBookId == bookId
             if (sameBook && isMutationPending()) {
@@ -66,7 +68,10 @@ class BookOnBookDetailViewModel
                 mutationJob?.cancel()
                 _state.value = BookOnBookDetailState()
             }
-            if (!sameBook) currentSearchSessionId = searchSessionId
+            if (!sameBook) {
+                currentSearchSessionId = searchSessionId
+                selectedCoverImageUrl = coverImageUrl?.takeIf { it.isNotBlank() }
+            }
             currentBookId = bookId
             val generation = ++requestGeneration
             lastLoadStartedAt = System.nanoTime() / 1_000_000
@@ -94,7 +99,8 @@ class BookOnBookDetailViewModel
                                         BookOnBookDetailScreenUiState(
                                             title = book.title,
                                             author = book.author,
-                                            coverImageUrl = book.coverImageUrl,
+                                            coverImageUrl =
+                                                book.coverImageUrl?.takeIf { it.isNotBlank() } ?: selectedCoverImageUrl,
                                             libraryNumber = book.libraryNumber,
                                             totalQuantity = detail.totalQuantity,
                                             availableQuantity = detail.availableQuantity,

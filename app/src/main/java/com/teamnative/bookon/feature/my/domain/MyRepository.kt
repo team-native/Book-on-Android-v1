@@ -89,6 +89,7 @@ data class MyLoan(
     val status: String,
     val returnedAt: String? = null,
     val extensionAvailable: Boolean = false,
+    val coverImageUrl: String? = null,
 )
 
 data class MyLoanPage(
@@ -103,6 +104,7 @@ data class FavoriteBook(
     val author: String,
     val libraryNumber: String,
     val loanAvailable: Boolean,
+    val coverImageUrl: String? = null,
 )
 
 data class FavoriteBookPage(

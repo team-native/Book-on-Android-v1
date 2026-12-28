@@ -279,7 +279,9 @@ private fun BookOnMainNavDisplay(
                             onRecommendationMoreClick = { navigator.push(BookOnDestination.TodayRecommendations) },
                             onPopularMoreClick = { navigator.push(BookOnDestination.PopularBooks) },
                             onNewBooksClick = { navigator.push(BookOnDestination.NewBooks) },
-                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                            onBookClick = { bookId, coverImageUrl ->
+                                navigator.push(BookOnDestination.BookDetail(bookId, coverImageUrl = coverImageUrl))
+                            },
                             onNotificationClick = {
                                 // TODO: 서버 알림 API 또는 알림 화면이 준비되면 이 이벤트에 연결한다.
                             },
@@ -291,7 +293,9 @@ private fun BookOnMainNavDisplay(
                     entry<BookOnDestination.Library> {
                         BookOnLibraryRoute(
                             bottomBar = bottomBar,
-                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                            onBookClick = { bookId, coverImageUrl ->
+                                navigator.push(BookOnDestination.BookDetail(bookId, coverImageUrl = coverImageUrl))
+                            },
                         )
                     }
                     entry<BookOnDestination.My> {
@@ -312,8 +316,9 @@ private fun BookOnMainNavDisplay(
                             onBookClick = {
                                 bookId,
                                 session,
+                                coverImageUrl,
                                 ->
-                                navigator.push(BookOnDestination.BookDetail(bookId, session))
+                                navigator.push(BookOnDestination.BookDetail(bookId, session, coverImageUrl))
                             },
                         )
                     }
@@ -324,8 +329,9 @@ private fun BookOnMainNavDisplay(
                             onBookClick = {
                                 bookId,
                                 session,
+                                coverImageUrl,
                                 ->
-                                navigator.push(BookOnDestination.BookDetail(bookId, session))
+                                navigator.push(BookOnDestination.BookDetail(bookId, session, coverImageUrl))
                             },
                         )
                     }
@@ -333,39 +339,50 @@ private fun BookOnMainNavDisplay(
                         BookOnBookDetailRoute(
                             bookId = key.bookId,
                             searchSessionId = key.searchSessionId,
+                            coverImageUrl = key.coverImageUrl,
                             onBackClick = navigator::goBack,
                         )
                     }
                     entry<BookOnDestination.NewBooks> {
                         BookOnNewBooksRoute(
                             onBackClick = navigator::goBack,
-                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                            onBookClick = { bookId, coverImageUrl ->
+                                navigator.push(BookOnDestination.BookDetail(bookId, coverImageUrl = coverImageUrl))
+                            },
                         )
                     }
                     entry<BookOnDestination.TodayRecommendations> {
                         BookOnRecommendationsRoute(
                             onKeywordClick = { keyword -> navigator.push(BookOnDestination.KeywordSearch(keyword)) },
                             onBackClick = navigator::goBack,
-                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                            onBookClick = { bookId, coverImageUrl ->
+                                navigator.push(BookOnDestination.BookDetail(bookId, coverImageUrl = coverImageUrl))
+                            },
                         )
                     }
                     entry<BookOnDestination.PopularBooks> {
                         BookOnLibraryRoute(
                             bottomBar = bottomBar,
                             onBackClick = navigator::goBack,
-                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                            onBookClick = { bookId, coverImageUrl ->
+                                navigator.push(BookOnDestination.BookDetail(bookId, coverImageUrl = coverImageUrl))
+                            },
                         )
                     }
                     entry<BookOnDestination.LoanHistory> {
                         BookOnLoanHistoryRoute(
                             onBackClick = navigator::goBack,
-                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                            onBookClick = { bookId, coverImageUrl ->
+                                navigator.push(BookOnDestination.BookDetail(bookId, coverImageUrl = coverImageUrl))
+                            },
                         )
                     }
                     entry<BookOnDestination.Favorites> {
                         BookOnFavoriteBooksRoute(
                             onBackClick = navigator::goBack,
-                            onBookClick = { bookId -> navigator.push(BookOnDestination.BookDetail(bookId)) },
+                            onBookClick = { bookId, coverImageUrl ->
+                                navigator.push(BookOnDestination.BookDetail(bookId, coverImageUrl = coverImageUrl))
+                            },
                         )
                     }
                     entry<BookOnDestination.PasswordReset> {

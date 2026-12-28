@@ -22,7 +22,7 @@ fun BookOnPopularBooksSection(
     modifier: Modifier = Modifier,
     actionText: String? = null,
     onActionClick: (() -> Unit)? = null,
-    onBookClick: (Long) -> Unit = {},
+    onBookClick: (Long, String?) -> Unit = { _, _ -> },
 ) {
     Column(
         modifier = modifier,
@@ -40,7 +40,7 @@ fun BookOnPopularBooksSection(
                     modifier =
                         Modifier.clickable(
                             role = Role.Button,
-                            onClick = { onBookClick(book.id) },
+                            onClick = { onBookClick(book.id, book.coverImageUrl) },
                         ),
                 )
             }

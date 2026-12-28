@@ -54,6 +54,7 @@ internal sealed interface BookOnDestination : NavKey {
     @Serializable data class BookDetail(
         val bookId: Long,
         val searchSessionId: String? = null,
+        val coverImageUrl: String? = null,
     ) : BookOnDestination
 
     @Serializable data object NewBooks : BookOnDestination

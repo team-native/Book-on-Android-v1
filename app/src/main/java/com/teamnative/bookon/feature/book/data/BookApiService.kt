@@ -234,6 +234,8 @@ data class PersonalizedBookDto(
     @SerialName("bookId") val bookId: Long,
     @SerialName("title") val title: String,
     @SerialName("author") val author: String,
+    @SerialName("coverImageUrl") val coverImageUrl: String? = null,
+    @SerialName("coverUrl") val coverUrl: String? = null,
 )
 
 @Serializable

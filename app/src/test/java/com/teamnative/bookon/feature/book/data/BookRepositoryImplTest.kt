@@ -118,7 +118,22 @@ class BookRepositoryImplTest {
 
                     override suspend fun popularKeywords() = error("not used")
 
-                    override suspend fun personalizedRecommendations(limit: Int) = error("not used")
+                    override suspend fun personalizedRecommendations(limit: Int) =
+                        NetworkResult.Success(
+                            PersonalizedRecommendationsDto(
+                                strategy = "POPULAR_KEYWORDS",
+                                items =
+                                    listOf(
+                                        PersonalizedBookDto(
+                                            1,
+                                            "책",
+                                            "저자",
+                                            coverImageUrl = "https://example.com/cover.jpg",
+                                        ),
+                                    ),
+                                popularKeywords = emptyList(),
+                            ),
+                        )
 
                     override suspend fun todayRecommendations() = error("unused")
 
@@ -135,6 +150,13 @@ class BookRepositoryImplTest {
                     override suspend fun extendLoan(loanId: Long) = error("unused")
                 }
             val response = BookRepositoryImpl(remote).book(8013595087L) as NetworkResult.Success
+            val recommendations = BookRepositoryImpl(remote).personalizedRecommendations(1) as NetworkResult.Success
+            assertEquals(
+                "https://example.com/cover.jpg",
+                recommendations.data.books
+                    .single()
+                    .coverImageUrl,
+            )
             assertEquals(8013595087L, response.data.book.id)
             assertEquals("", response.data.book.status)
             assertEquals("https://example.com/primary.jpg", response.data.book.coverImageUrl)
