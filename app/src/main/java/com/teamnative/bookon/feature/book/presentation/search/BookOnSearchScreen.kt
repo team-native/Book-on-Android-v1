@@ -40,7 +40,7 @@ fun BookOnSearchScreen(
     uiState: BookOnSearchScreenUiState,
     onQueryChange: (String) -> Unit,
     onBackClick: () -> Unit,
-    onBookClick: (Long) -> Unit,
+    onBookClick: (Long, String?) -> Unit,
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
@@ -106,7 +106,7 @@ fun BookOnSearchScreen(
                             )
                         }
                         items(uiState.books) { book ->
-                            BookOnBookListItem(uiState = book, onClick = { onBookClick(book.id) })
+                            BookOnBookListItem(uiState = book, onClick = { onBookClick(book.id, book.coverImageUrl) })
                         }
                         if (uiState.isPagingLoading) {
                             item { BookOnInlineLoadingIndicator() }
@@ -184,7 +184,7 @@ private fun BookOnSearchScreenPreview() {
             uiState = sampleSearchUiState(),
             onQueryChange = {},
             onBackClick = {},
-            onBookClick = {},
+            onBookClick = { _, _ -> },
             onLoadMore = {},
             onRetry = {},
         )
@@ -199,7 +199,7 @@ private fun BookOnSearchEmptyResultPreview() {
             uiState = sampleSearchUiState(empty = true),
             onQueryChange = {},
             onBackClick = {},
-            onBookClick = {},
+            onBookClick = { _, _ -> },
             onLoadMore = {},
             onRetry = {},
         )

@@ -60,7 +60,16 @@ class BookRepositoryImpl
         override suspend fun personalizedRecommendations(limit: Int) =
             remote.personalizedRecommendations(limit).map { response ->
                 com.teamnative.bookon.feature.book.domain.PersonalizedRecommendations(
-                    books = response.items.map { TodayRecommendation(it.bookId, it.title, it.author, null, null) },
+                    books =
+                        response.items.map {
+                            TodayRecommendation(
+                                it.bookId,
+                                it.title,
+                                it.author,
+                                it.coverUrl?.takeIf(String::isNotBlank) ?: it.coverImageUrl?.takeIf(String::isNotBlank),
+                                null,
+                            )
+                        },
                     popularKeywords = response.popularKeywords.map { it.keyword },
                 )
             }
@@ -72,7 +81,8 @@ class BookRepositoryImpl
                         bookId = item.bookId,
                         title = item.title,
                         author = item.author,
-                        coverImageUrl = item.coverUrl ?: item.coverImageUrl,
+                        coverImageUrl =
+                            item.coverUrl?.takeIf(String::isNotBlank) ?: item.coverImageUrl?.takeIf(String::isNotBlank),
                         reason = item.reason,
                     )
                 }
@@ -132,7 +142,7 @@ private fun BookDto.toBook() =
         publisher = publisher,
         category = category,
         libraryNumber = libraryNumber,
-        coverImageUrl = coverUrl ?: coverImageUrl,
+        coverImageUrl = coverUrl?.takeIf(String::isNotBlank) ?: coverImageUrl?.takeIf(String::isNotBlank),
         loanAvailable = loanAvailable,
         status = status,
     )
@@ -145,7 +155,7 @@ private fun BookDetailDto.toBook() =
         publisher = publisher,
         category = category,
         libraryNumber = libraryNumber,
-        coverImageUrl = coverUrl ?: coverImageUrl,
+        coverImageUrl = coverUrl?.takeIf(String::isNotBlank) ?: coverImageUrl?.takeIf(String::isNotBlank),
         loanAvailable = loanAvailable,
         status = status.orEmpty(),
     )

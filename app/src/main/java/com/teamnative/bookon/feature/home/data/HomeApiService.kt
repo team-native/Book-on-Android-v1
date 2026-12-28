@@ -37,6 +37,8 @@ data class HomeBookDto(
     val author: String,
     @SerialName("coverImageUrl")
     val coverImageUrl: String? = null,
+    @SerialName("coverUrl")
+    val coverUrl: String? = null,
     @SerialName("reason")
     val reason: String? = null,
 )

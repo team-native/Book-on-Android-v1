@@ -11,7 +11,7 @@ import com.teamnative.bookon.core.ui.component.loading.BookOnLoadingScreen
 @Composable
 fun BookOnLibraryRoute(
     bottomBar: @Composable () -> Unit,
-    onBookClick: (Long) -> Unit,
+    onBookClick: (Long, String?) -> Unit,
     onBackClick: (() -> Unit)? = null,
     viewModel: BookOnLibraryViewModel = hiltViewModel(),
 ) {

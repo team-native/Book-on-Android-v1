@@ -221,6 +221,7 @@ private fun MyLoan.toUiModel() =
         statusText = dDay?.let { "D - $it" },
         available = status != "BORROWED",
         id = bookId,
+        coverImageUrl = coverImageUrl,
         loanId = loanId.takeIf { extensionAvailable && status == "BORROWED" },
     )
 

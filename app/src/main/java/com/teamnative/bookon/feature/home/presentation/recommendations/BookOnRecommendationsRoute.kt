@@ -25,7 +25,7 @@ import com.teamnative.bookon.core.ui.component.loading.BookOnLoadingScreen
 @Composable
 fun BookOnRecommendationsRoute(
     onBackClick: () -> Unit,
-    onBookClick: (Long) -> Unit,
+    onBookClick: (Long, String?) -> Unit,
     onKeywordClick: (String) -> Unit,
     viewModel: BookOnRecommendationsViewModel = hiltViewModel(),
 ) {
@@ -59,7 +59,7 @@ fun BookOnRecommendationsRoute(
                         title = book.title,
                         metaText = book.author,
                         coverImageUrl = book.coverImageUrl,
-                        onClick = { onBookClick(book.bookId) },
+                        onClick = { onBookClick(book.bookId, book.coverImageUrl) },
                     )
                 }
             }

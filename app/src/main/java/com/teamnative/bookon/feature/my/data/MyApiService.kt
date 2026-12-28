@@ -147,6 +147,8 @@ data class LoanHistoryDto(
     @SerialName("dDay") val dDay: Int? = null,
     @SerialName("status") val status: String,
     @SerialName("extensionAvailable") val extensionAvailable: Boolean = false,
+    @SerialName("coverImageUrl") val coverImageUrl: String? = null,
+    @SerialName("coverUrl") val coverUrl: String? = null,
 )
 
 @Serializable
@@ -164,6 +166,8 @@ data class FavoriteBookDto(
     @SerialName("availableQuantity") val availableQuantity: Int,
     @SerialName("loanAvailable") val loanAvailable: Boolean,
     @SerialName("favoritedAt") val favoritedAt: String,
+    @SerialName("coverImageUrl") val coverImageUrl: String? = null,
+    @SerialName("coverUrl") val coverUrl: String? = null,
 )
 
 @Serializable

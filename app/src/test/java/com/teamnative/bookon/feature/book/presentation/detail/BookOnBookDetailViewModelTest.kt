@@ -30,6 +30,43 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BookOnBookDetailViewModelTest {
+    @Test
+    fun `상세 표지가 비면 선택한 표지를 재시도에도 유지하고 다른 책에는 사용하지 않는다`() =
+        runTest {
+            val repository = DetailRepository()
+            val viewModel = createViewModel(repository)
+            viewModel.load(1, coverImageUrl = "https://example.com/one.jpg")
+            advanceUntilIdle()
+            assertEquals(
+                "https://example.com/one.jpg",
+                viewModel.state.value.content
+                    ?.coverImageUrl,
+            )
+            repository.detailCover = " "
+            viewModel.load(1, forceRefresh = true)
+            advanceUntilIdle()
+            assertEquals(
+                "https://example.com/one.jpg",
+                viewModel.state.value.content
+                    ?.coverImageUrl,
+            )
+            repository.detailCover = "https://example.com/server.jpg"
+            viewModel.load(1, forceRefresh = true)
+            advanceUntilIdle()
+            assertEquals(
+                "https://example.com/server.jpg",
+                viewModel.state.value.content
+                    ?.coverImageUrl,
+            )
+            repository.detailCover = null
+            viewModel.load(2)
+            advanceUntilIdle()
+            assertNull(
+                viewModel.state.value.content
+                    ?.coverImageUrl,
+            )
+        }
+
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
@@ -208,6 +245,7 @@ class BookOnBookDetailViewModelTest {
 }
 
 private class DetailRepository : BookRepository {
+    var detailCover: String? = null
     var failLoad = false
     var failMutation = false
     var favoriteCalls = 0
@@ -224,7 +262,7 @@ private class DetailRepository : BookRepository {
         }
         return NetworkResult.Success(
             BookDetail(
-                Book(bookId, "책 $bookId", "저자", "출판사", "분류", "813", null, true, ""),
+                Book(bookId, "책 $bookId", "저자", "출판사", "분류", "813", detailCover, true, ""),
                 description = null,
                 favorite = false,
                 locationName = null,

@@ -10,7 +10,7 @@ import com.teamnative.bookon.core.ui.component.loading.BookOnLoadingScreen
 @Composable
 fun BookOnFavoriteBooksRoute(
     onBackClick: () -> Unit,
-    onBookClick: (Long) -> Unit,
+    onBookClick: (Long, String?) -> Unit,
     viewModel: BookOnFavoriteBooksViewModel = hiltViewModel(),
 ) {
     LifecycleResumeEffect(viewModel) {
@@ -24,9 +24,9 @@ fun BookOnFavoriteBooksRoute(
         BookOnFavoriteBooksScreen(
             uiState = uiState,
             onBackClick = onBackClick,
-            onBookClick = { bookId ->
+            onBookClick = { bookId, coverImageUrl ->
                 viewModel.markDetailOpened()
-                onBookClick(bookId)
+                onBookClick(bookId, coverImageUrl)
             },
             onRetryClick = viewModel::retry,
             onLoadMoreClick = viewModel::loadNextPage,

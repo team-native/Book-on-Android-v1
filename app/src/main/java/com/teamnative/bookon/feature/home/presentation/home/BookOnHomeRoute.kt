@@ -14,7 +14,7 @@ fun BookOnHomeRoute(
     onRecommendationMoreClick: () -> Unit,
     onPopularMoreClick: () -> Unit,
     onNewBooksClick: () -> Unit,
-    onBookClick: (Long) -> Unit,
+    onBookClick: (Long, String?) -> Unit,
     onNotificationClick: () -> Unit,
     viewModel: BookOnHomeViewModel = hiltViewModel(),
 ) {

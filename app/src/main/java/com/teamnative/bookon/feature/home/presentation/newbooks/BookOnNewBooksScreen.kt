@@ -33,7 +33,7 @@ fun BookOnNewBooksScreen(
     onBackClick: () -> Unit,
     onRetryClick: () -> Unit,
     onLoadMoreClick: () -> Unit,
-    onBookClick: (Long) -> Unit,
+    onBookClick: (Long, String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -80,7 +80,10 @@ fun BookOnNewBooksScreen(
                     rowBooks.forEach { book ->
                         BookOnBookCard(
                             uiState = book,
-                            modifier = Modifier.clickable(role = Role.Button) { onBookClick(book.id) },
+                            modifier =
+                                Modifier.clickable(
+                                    role = Role.Button,
+                                ) { onBookClick(book.id, book.coverImageUrl) },
                         )
                     }
 
@@ -117,7 +120,7 @@ private fun BookOnNewBooksScreenPreview() {
             onBackClick = {},
             onRetryClick = {},
             onLoadMoreClick = {},
-            onBookClick = {},
+            onBookClick = { _, _ -> },
         )
     }
 }

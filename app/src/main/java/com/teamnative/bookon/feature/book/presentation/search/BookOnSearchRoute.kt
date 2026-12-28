@@ -10,7 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun BookOnSearchRoute(
     onBackClick: () -> Unit,
     keyword: String? = null,
-    onBookClick: (Long, String?) -> Unit,
+    onBookClick: (Long, String?, String?) -> Unit,
     viewModel: BookOnSearchViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(keyword) { if (keyword != null) viewModel.searchKeyword(keyword) }
@@ -20,7 +20,12 @@ fun BookOnSearchRoute(
         uiState = uiState,
         onQueryChange = viewModel::search,
         onBackClick = onBackClick,
-        onBookClick = { bookId -> onBookClick(bookId, viewModel.searchSessionFor(bookId)) },
+        onBookClick = {
+            bookId,
+            coverImageUrl,
+            ->
+            onBookClick(bookId, viewModel.searchSessionFor(bookId), coverImageUrl)
+        },
         onLoadMore = viewModel::loadNextPage,
         onRetry = {
             viewModel.search(uiState.query)

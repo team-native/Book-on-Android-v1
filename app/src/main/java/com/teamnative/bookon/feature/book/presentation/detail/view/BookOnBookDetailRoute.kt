@@ -20,6 +20,7 @@ import com.teamnative.bookon.feature.book.presentation.detail.viewmodel.BookOnBo
 fun BookOnBookDetailRoute(
     bookId: Long,
     searchSessionId: String? = null,
+    coverImageUrl: String? = null,
     onBackClick: () -> Unit,
     viewModel: BookOnBookDetailViewModel = hiltViewModel(),
 ) {
@@ -28,7 +29,7 @@ fun BookOnBookDetailRoute(
     val lifecycleOwner = LocalLifecycleOwner.current
     val resources = LocalResources.current
     LaunchedEffect(bookId) {
-        viewModel.load(bookId, searchSessionId = searchSessionId)
+        viewModel.load(bookId, searchSessionId = searchSessionId, coverImageUrl = coverImageUrl)
     }
     LifecycleResumeEffect(bookId) {
         viewModel.refreshOnResume(bookId)
